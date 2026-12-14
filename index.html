@@ -28,23 +28,23 @@
     padding: 20px;
   }
 
-  /* 右下のバージョン表記 */
   .version-tag {
     position: fixed;
     bottom: 12px;
     right: 16px;
-    font-size: 0.78rem;
+    font-size: 0.85rem;
     font-weight: bold;
-    color: rgba(255, 255, 255, 0.45);
-    background: rgba(0, 0, 0, 0.35);
-    padding: 3px 10px;
+    color: #ffe600;
+    background: rgba(0, 0, 0, 0.65);
+    border: 1px solid rgba(255, 230, 0, 0.45);
+    padding: 4px 12px;
     border-radius: 999px;
-    z-index: 200;
+    z-index: 999;
     pointer-events: none;
     letter-spacing: 0.05em;
   }
   .version-tag.has-host-bar {
-    bottom: 64px;
+    bottom: 66px;
   }
 
   .sunburst-bg {
@@ -372,9 +372,9 @@
 </head>
 <body>
 
-<div id="version-badge" class="version-tag">v1.2</div>
+<div id="version-badge" class="version-tag">v1.4</div>
 
-<!-- ==================== 1. トップ画面 ==================== -->
+<!-- 1. トップ画面 -->
 <div id="view-home" class="container">
   <div class="title-logo">NOVA KING</div>
   <p class="text-center help-text">事前フォームの回答をコピペして、全員のブラウザで投票＆開票できるパーティゲーム</p>
@@ -411,7 +411,7 @@
   </div>
 </div>
 
-<!-- ==================== 2. 入室プロフィール設定画面 ==================== -->
+<!-- 2. 入室プロフィール設定画面 -->
 <div id="view-join" class="container hidden">
   <div class="title-logo">NOVA KING</div>
   <h2 class="mt-12">プレイヤー設定</h2>
@@ -432,7 +432,7 @@
   </div>
 </div>
 
-<!-- ==================== 3. 待機ロビー画面 ==================== -->
+<!-- 3. 待機ロビー画面 -->
 <div id="view-lobby" class="container hidden">
   <div class="title-logo">NOVA KING</div>
   <h2 class="mt-12">待機ロビー（参加者募集中）</h2>
@@ -455,7 +455,7 @@
   </div>
 </div>
 
-<!-- ==================== 4. ゲーム本編画面 ==================== -->
+<!-- 4. ゲーム本編画面 -->
 <div id="view-game" class="sunburst-bg hidden">
   <div id="stage-topic-only" class="topic-only-stage hidden">
     <div class="q-badge" id="topic-only-badge">第1問</div>
@@ -494,7 +494,7 @@
   </div>
 </div>
 
-<!-- ==================== 5. 最終結果画面 ==================== -->
+<!-- 5. 最終結果画面 -->
 <div id="view-result" class="sunburst-bg center-screen hidden">
   <div class="container" style="max-width:760px;">
     <div class="title-logo">NOVA KING</div>
@@ -542,6 +542,12 @@
   let roomData = null;
   let qBlockCounter = 0;
 
+  function escapeHtml(str) {
+    const div = document.createElement("div");
+    div.textContent = String(str || "");
+    return div.innerHTML;
+  }
+
   function switchView(id) {
     ["view-home", "view-join", "view-lobby", "view-game", "view-result"].forEach(v => {
       document.getElementById(v).classList.add("hidden");
@@ -569,15 +575,12 @@
         <button type="button" class="btn btn-red btn-sm btn-del-q">削除</button>
       </div>
       <label>質問（お題）</label>
-      <input type="text" class="q-title-input" placeholder="例: スイカって何いろ？" value="${escapeHtml(qText)}">
+      <input type="text" class="q-title-input" placeholder="例: スイカって何いろ？">
       <label>回答リスト（名前 と 回答 をタブまたはカンマ区切りで貼り付け / 1行目が正解）</label>
-      <textarea class="q-answers-input" placeholder="ノヴァ	みどりと黒
-洋ちゃん	あか
-藤やん	きいろ
-みすたさん	あか
-オンちゃん	黄色
-やすだくん	あか">${escapeHtml(rawAnswers)}</textarea>
+      <textarea class="q-answers-input" placeholder="ノヴァ\tみどりと黒\n洋ちゃん\tあか\n藤やん\tきいろ\nみすたさん\tあか\nオンちゃん\t黄色\nやすだくん\tあか"></textarea>
     `;
+    div.querySelector(".q-title-input").value = qText;
+    div.querySelector(".q-answers-input").value = rawAnswers;
     div.querySelector(".btn-del-q").addEventListener("click", () => div.remove());
     wrap.appendChild(div);
   }
@@ -913,15 +916,6 @@
     return `<div class="voter-avatar" style="width:${size}px;height:${size}px;">${escapeHtml(initial)}</div>`;
   }
 
-  function escapeHtml(str) {
-    return String(str || "")
-      .replace(/&/g, "&")
-      .replace(/</g, "<")
-      .replace(/>/g, ">")
-      .replace(/"/g, """);
-  }
-
-  // イベント登録
   document.getElementById("btn-open-setup").addEventListener("click", () => {
     document.getElementById("setup-box").classList.remove("hidden");
     document.getElementById("join-by-id-box").classList.add("hidden");
