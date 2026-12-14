@@ -729,3 +729,276 @@
       switchView("view-lobby");
       document.getElementById("share-url-input").value = location.href;
       document.getElementById("lobby-count").textContent = playerList.
+      document.getElementById("total-q-count").textContent = (roomData.questions || []).length;
+
+      const listEl = document.getElementById("lobby-players");
+      listEl.innerHTML = playerList.map(([pid, p]) => `
+        <div class="player-pill">
+          ${renderAvatarHtml(p, 32)}
+          <span>${escapeHtml(p.name)} ${pid === roomData.hostId ? "(HOST)" : ""}</span>
+        </div>
+      `).join("");
+
+      if (isHost) {
+        document.getElementById("lobby-host-controls").classList.remove("hidden");
+        document.getElementById("lobby-guest-wait").classList.add("hidden");
+      } else {
+        document.getElementById("lobby-host-controls").classList.add("hidden");
+        document.getElementById("lobby-guest-wait").classList.remove("hidden");
+      }
+      return;
+    }
+
+    if (phase === "finished") {
+      switchView("view-result");
+      renderFinalResult();
+      return;
+    }
+
+    switchView("view-game");
+    const qIdx = roomData.currentQIndex || 0;
+    const qObj = roomData.questions[qIdx];
+    const totalQ = roomData.questions.length;
+
+    if (isHost) {
+      document.getElementById("host-control-bar").classList.remove("hidden");
+      const currentVotes = (roomData.votes && roomData.votes[qIdx]) ? Object.keys(roomData.votes[qIdx]).length : 0;
+      document.getElementById("host-vote-status").textContent = `投票済み: ${currentVotes} / ${playerList.length}人`;
+
+      ["btn-to-grid", "btn-reveal-votes", "btn-reveal-answer", "btn-next-question", "btn-finish-game"].forEach(id => {
+        document.getElementById(id).classList.add("hidden");
+      });
+
+      if (phase === "topic") {
+        document.getElementById("btn-to-grid").classList.remove("hidden");
+      } else if (phase === "voting") {
+        document.getElementById("btn-reveal-votes").classList.remove("hidden");
+      } else if (phase === "votes_revealed") {
+        document.getElementById("btn-reveal-answer").classList.remove("hidden");
+      } else if (phase === "answer_revealed") {
+        if (qIdx + 1 < totalQ) {
+          document.getElementById("btn-next-question").classList.remove("hidden");
+        } else {
+          document.getElementById("btn-finish-game").classList.remove("hidden");
+        }
+      }
+    }
+
+    if (phase === "topic") {
+      document.getElementById("stage-topic-only").classList.remove("hidden");
+      document.getElementById("stage-grid-wrap").classList.add("hidden");
+      document.getElementById("topic-only-badge").textContent = `第${qIdx + 1}問 / 全${totalQ}問`;
+      document.getElementById("topic-only-text").textContent = qObj.title;
+      return;
+    }
+
+    document.getElementById("stage-topic-only").classList.add("hidden");
+    document.getElementById("stage-grid-wrap").classList.remove("hidden");
+    document.getElementById("grid-q-badge").textContent = `第${qIdx + 1}問 / 全${totalQ}問`;
+    document.getElementById("grid-q-text").textContent = qObj.title;
+
+    const instBanner = document.getElementById("instruction-banner");
+    if (phase === "voting") {
+      instBanner.textContent = "ノヴァ本人の回答をタップで選択！（右下の「面白い」で大喜利投票もOK）";
+      instBanner.style.background = "#111";
+    } else if (phase === "votes_revealed") {
+      instBanner.textContent = "投票オープン！みんなの予想はこうなりました！";
+      instBanner.style.background = "#2563eb";
+    } else if (phase === "answer_revealed") {
+      instBanner.textContent = "正解発表！赤色のパネルがノヴァ本人の回答です！";
+      instBanner.style.background = "#dc2626";
+    }
+
+    const qVotes = (roomData.votes && roomData.votes[qIdx]) || {};
+    const qOgiri = (roomData.ogiriVotes && roomData.ogiriVotes[qIdx]) || {};
+    const myVote = qVotes[myPlayerId] || "";
+    const myOgiri = qOgiri[myPlayerId] || "";
+
+    const gridEl = document.getElementById("answers-grid");
+    gridEl.innerHTML = qObj.answers.map((ans) => {
+      const isSelected = (myVote === ans.id);
+      const isCorrectShown = (phase === "answer_revealed" && ans.isNova);
+      const isOgiriSelected = (myOgiri === ans.id);
+
+      const votersForThis = Object.entries(qVotes)
+        .filter(([pid, targetAnsId]) => targetAnsId === ans.id && players[pid])
+        .map(([pid]) => players[pid]);
+
+      const ogiriCount = Object.values(qOgiri).filter(targetAnsId => targetAnsId === ans.id).length;
+
+      let votersHtml = "";
+      if (phase === "votes_revealed" || phase === "answer_revealed") {
+        votersHtml = `<div class="voters-bar">` + votersForThis.map((vp, i) => `
+          <div class="voter-chip" style="animation-delay: ${i * 0.08}s">
+            ${renderAvatarHtml(vp, 28)}
+            <span>${escapeHtml(vp.name)}</span>
+          </div>
+        `).join("") + `</div>`;
+      }
+
+      const footerText = (phase === "answer_revealed")
+        ? `${ans.isNova ? "【正解】" : ""}${escapeHtml(ans.author)}${ogiriCount > 0 ? ` (大喜利:${ogiriCount}票)` : ""}`
+        : (isSelected ? "選択中（本命票）" : " ");
+
+      return `
+        <div class="answer-box ${isSelected ? "selected-nova" : ""} ${isCorrectShown ? "is-correct" : ""}"
+             onclick="castVote('${ans.id}', '${escapeHtml(ans.author)}')">
+          ${votersHtml}
+          <div class="answer-main">${escapeHtml(ans.text)}</div>
+          ${phase === "voting" ? `
+            <button type="button" class="ogiri-btn ${isOgiriSelected ? "active" : ""}"
+                    onclick="event.stopPropagation(); castOgiriVote('${ans.id}')">
+              面白い
+            </button>
+          ` : ""}
+          <div class="answer-footer">${footerText}</div>
+        </div>
+      `;
+    }).join("");
+
+    const sbBox = document.getElementById("scoreboard-box");
+    if (phase === "answer_revealed") {
+      sbBox.classList.remove("hidden");
+      renderScoreboard("scoreboard-body");
+    } else {
+      sbBox.classList.add("hidden");
+    }
+  }
+
+  function castVote(ansId, authorName) {
+    if (roomData.phase !== "voting") return;
+    const myName = (roomData.players[myPlayerId] && roomData.players[myPlayerId].name) || "";
+    if (myName && authorName && myName === authorName) {
+      alert("自分の回答には投票できません！");
+      return;
+    }
+    const qIdx = roomData.currentQIndex || 0;
+    db.ref(`rooms/${currentRoomId}/votes/${qIdx}/${myPlayerId}`).set(ansId);
+  }
+
+  function castOgiriVote(ansId) {
+    if (roomData.phase !== "voting") return;
+    const qIdx = roomData.currentQIndex || 0;
+    db.ref(`rooms/${currentRoomId}/ogiriVotes/${qIdx}/${myPlayerId}`).set(ansId);
+  }
+
+  function hostSetPhase(newPhase) {
+    db.ref(`rooms/${currentRoomId}/phase`).set(newPhase);
+  }
+
+  function hostRevealAnswer() {
+    const qIdx = roomData.currentQIndex || 0;
+    const qObj = roomData.questions[qIdx];
+    const players = roomData.players || {};
+    const qVotes = (roomData.votes && roomData.votes[qIdx]) || {};
+    const qOgiri = (roomData.ogiriVotes && roomData.ogiriVotes[qIdx]) || {};
+
+    const correctAns = qObj.answers.find(a => a.isNova);
+    const currentScores = roomData.scores || {};
+
+    const nameToPid = {};
+    Object.entries(players).forEach(([pid, p]) => {
+      nameToPid[p.name] = pid;
+      if (!currentScores[pid]) currentScores[pid] = { total: 0, correct: 0, trick: 0, ogiri: 0 };
+    });
+
+    Object.entries(qVotes).forEach(([voterPid, votedAnsId]) => {
+      if (!currentScores[voterPid]) currentScores[voterPid] = { total: 0, correct: 0, trick: 0, ogiri: 0 };
+      if (correctAns && votedAnsId === correctAns.id) {
+        currentScores[voterPid].correct += 2;
+        currentScores[voterPid].total += 2;
+      } else {
+        const pickedAns = qObj.answers.find(a => a.id === votedAnsId);
+        if (pickedAns && nameToPid[pickedAns.author]) {
+          const authorPid = nameToPid[pickedAns.author];
+          currentScores[authorPid].trick += 1;
+          currentScores[authorPid].total += 1;
+        }
+      }
+    });
+
+    Object.values(qOgiri).forEach((votedAnsId) => {
+      const pickedAns = qObj.answers.find(a => a.id === votedAnsId);
+      if (pickedAns && nameToPid[pickedAns.author]) {
+        const authorPid = nameToPid[pickedAns.author];
+        currentScores[authorPid].ogiri += 1;
+        currentScores[authorPid].total += 1;
+      }
+    });
+
+    db.ref(`rooms/${currentRoomId}`).update({
+      scores: currentScores,
+      phase: "answer_revealed"
+    });
+  }
+
+  function hostNextQuestion() {
+    const nextIdx = (roomData.currentQIndex || 0) + 1;
+    db.ref(`rooms/${currentRoomId}`).update({
+      currentQIndex: nextIdx,
+      phase: "topic"
+    });
+  }
+
+  function renderScoreboard(tbodyId) {
+    const players = roomData.players || {};
+    const scores = roomData.scores || {};
+    const rows = Object.entries(players).map(([pid, p]) => {
+      const s = scores[pid] || { total: 0, correct: 0, trick: 0, ogiri: 0 };
+      return { pid, p, s };
+    }).sort((a, b) => b.s.total - a.s.total);
+
+    document.getElementById(tbodyId).innerHTML = rows.map((r, idx) => `
+      <tr>
+        ${tbodyId === "final-scoreboard-body" ? `<td><strong>${idx + 1}位</strong></td>` : ""}
+        <td>
+          <div style="display:flex; align-items:center; gap:8px;">
+            ${renderAvatarHtml(r.p, 28)}
+            <strong>${escapeHtml(r.p.name)}</strong>
+          </div>
+        </td>
+        <td><strong style="color:#ffe600; font-size:1.15rem;">${r.s.total} pt</strong></td>
+        <td style="font-size:0.85rem; color:#ccc;">正解:${r.s.correct} / 騙し:${r.s.trick} / 大喜利:${r.s.ogiri}</td>
+      </tr>
+    `).join("");
+  }
+
+  function renderFinalResult() {
+    const players = roomData.players || {};
+    const scores = roomData.scores || {};
+    const sorted = Object.entries(players).map(([pid, p]) => ({
+      name: p.name,
+      total: (scores[pid] && scores[pid].total) || 0
+    })).sort((a, b) => b.total - a.total);
+
+    if (sorted.length > 0) {
+      document.getElementById("winner-announce").textContent = `優勝（NOVA KING）：${sorted[0].name}（${sorted[0].total} pt）`;
+    }
+    renderScoreboard("final-scoreboard-body");
+  }
+
+  function renderAvatarHtml(player, size = 32) {
+    if (player.avatar) {
+      return `<img src="${player.avatar}" style="width:${size}px;height:${size}px;border-radius:50%;object-fit:cover;flex-shrink:0;">`;
+    }
+    const initial = (player.name || "?").slice(0, 1);
+    return `<div class="voter-avatar" style="width:${size}px;height:${size}px;">${escapeHtml(initial)}</div>`;
+  }
+
+  function copyShareUrl() {
+    const input = document.getElementById("share-url-input");
+    input.select();
+    navigator.clipboard.writeText(input.value);
+    alert("招待URLをコピーしました！Discordに貼り付けてください。");
+  }
+
+  function escapeHtml(str) {
+    return String(str || "")
+      .replace(/&/g, "&")
+      .replace(/</g, "<")
+      .replace(/>/g, ">")
+      .replace(/"/g, """);
+  }
+</script>
+</body>
+</html>
