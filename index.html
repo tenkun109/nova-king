@@ -28,6 +28,25 @@
     padding: 20px;
   }
 
+  /* 右下のバージョン表記 */
+  .version-tag {
+    position: fixed;
+    bottom: 12px;
+    right: 16px;
+    font-size: 0.78rem;
+    font-weight: bold;
+    color: rgba(255, 255, 255, 0.45);
+    background: rgba(0, 0, 0, 0.35);
+    padding: 3px 10px;
+    border-radius: 999px;
+    z-index: 200;
+    pointer-events: none;
+    letter-spacing: 0.05em;
+  }
+  .version-tag.has-host-bar {
+    bottom: 64px;
+  }
+
   .sunburst-bg {
     position: fixed;
     inset: 0;
@@ -353,6 +372,8 @@
 </head>
 <body>
 
+<div id="version-badge" class="version-tag">v1.2</div>
+
 <!-- ==================== 1. トップ画面 ==================== -->
 <div id="view-home" class="container">
   <div class="title-logo">NOVA KING</div>
@@ -526,6 +547,15 @@
       document.getElementById(v).classList.add("hidden");
     });
     document.getElementById(id).classList.remove("hidden");
+
+    const verBadge = document.getElementById("version-badge");
+    if (verBadge) {
+      if (id === "view-game" && isHost) {
+        verBadge.classList.add("has-host-bar");
+      } else {
+        verBadge.classList.remove("has-host-bar");
+      }
+    }
   }
 
   function addQuestionBlock(qText = "", rawAnswers = "") {
