@@ -179,7 +179,7 @@
 
   .answers-grid {
     width: 100%;
-    max-width: 1080px;
+    max-width: 1140px;
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 10px;
@@ -201,6 +201,7 @@
     background: var(--panel-blue);
     color: #fff;
     min-height: 185px;
+    max-height: 320px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
@@ -222,6 +223,7 @@
     background: var(--panel-red-dark) !important;
   }
 
+  /* 文字数に応じた自動サイズ調整 */
   .answer-main {
     flex: 1;
     display: flex;
@@ -233,6 +235,19 @@
     font-weight: 900;
     line-height: 1.35;
     word-break: break-word;
+    white-space: pre-wrap;
+    overflow-y: auto;
+  }
+  .answer-main.len-medium {
+    font-size: clamp(1.05rem, 1.8vw, 1.35rem);
+    line-height: 1.45;
+  }
+  .answer-main.len-long {
+    font-size: clamp(0.9rem, 1.35vw, 1.05rem);
+    line-height: 1.5;
+    align-items: flex-start;
+    text-align: left;
+    padding: 18px 14px 36px;
   }
 
   .answer-footer {
@@ -247,6 +262,7 @@
     justify-content: center;
     gap: 8px;
     transition: background-color 0.5s ease;
+    flex-shrink: 0;
   }
 
   .voters-bar {
@@ -293,9 +309,9 @@
     position: absolute;
     bottom: 44px;
     right: 8px;
-    background: rgba(0,0,0,0.55);
+    background: rgba(0,0,0,0.65);
     color: #fff;
-    border: 1.5px solid rgba(255,255,255,0.5);
+    border: 1.5px solid rgba(255,255,255,0.6);
     border-radius: 999px;
     padding: 4px 10px;
     font-size: 0.8rem;
@@ -372,7 +388,7 @@
 </head>
 <body>
 
-<div id="version-badge" class="version-tag">v1.4</div>
+<div id="version-badge" class="version-tag">v1.5</div>
 
 <!-- 1. トップ画面 -->
 <div id="view-home" class="container">
@@ -396,7 +412,7 @@
   <!-- 司会用セットアップ画面 -->
   <div id="setup-box" class="hidden mt-20">
     <h2>質問と回答データの登録</h2>
-    <p class="help-text">Googleフォーム（スプレッドシート）から「名前」と「回答」の2列をコピーしてそのまま貼り付けられます。<br>※一番上の行が自動的に正解（ノヴァ本人）になります。</p>
+    <p class="help-text">Googleフォーム（スプレッドシート）から「名前」と「回答」の2列をコピーしてそのまま貼り付けられます（長文・セル内改行もOK）。<br>※一番上の行が自動的に正解（ノヴァ本人）になります。</p>
 
     <div id="questions-editor" class="mt-12"></div>
 
@@ -548,6 +564,56 @@
     return div.innerHTML;
   }
 
+  // スプレッドシートのセル内改行（ダブルクォーテーション囲み）に対応したパーサー
+  function parseSpreadsheetPaste(raw) {
+    const rows = [];
+    let currentRow = [];
+    let currentCell = "";
+    let inQuotes = false;
+    const delimiter = raw.includes("\t") ? "\t" : ",";
+
+    for (let i = 0; i < raw.length; i++) {
+      const ch = raw[i];
+      const next = raw[i + 1];
+
+      if (inQuotes) {
+        if (ch === '"' && next === '"') {
+          currentCell += '"';
+          i++;
+        } else if (ch === '"') {
+          inQuotes = false;
+        } else {
+          currentCell += ch;
+        }
+      } else {
+        if (ch === '"' && currentCell === "") {
+          inQuotes = true;
+        } else if (ch === delimiter) {
+          currentRow.push(currentCell);
+          currentCell = "";
+        } else if (ch === "\r" && next === "\n") {
+          currentRow.push(currentCell);
+          rows.push(currentRow);
+          currentRow = [];
+          currentCell = "";
+          i++;
+        } else if (ch === "\n" || ch === "\r") {
+          currentRow.push(currentCell);
+          rows.push(currentRow);
+          currentRow = [];
+          currentCell = "";
+        } else {
+          currentCell += ch;
+        }
+      }
+    }
+    if (currentCell !== "" || currentRow.length > 0) {
+      currentRow.push(currentCell);
+      rows.push(currentRow);
+    }
+    return rows.filter(r => r.some(c => c.trim() !== ""));
+  }
+
   function switchView(id) {
     ["view-home", "view-join", "view-lobby", "view-game", "view-result"].forEach(v => {
       document.getElementById(v).classList.add("hidden");
@@ -576,7 +642,7 @@
       </div>
       <label>質問（お題）</label>
       <input type="text" class="q-title-input" placeholder="例: スイカって何いろ？">
-      <label>回答リスト（名前 と 回答 をタブまたはカンマ区切りで貼り付け / 1行目が正解）</label>
+      <label>回答リスト（スプレッドシートの「名前」と「回答」の2列をコピペ / 1行目が正解）</label>
       <textarea class="q-answers-input" placeholder="ノヴァ\tみどりと黒\n洋ちゃん\tあか\n藤やん\tきいろ\nみすたさん\tあか\nオンちゃん\t黄色\nやすだくん\tあか"></textarea>
     `;
     div.querySelector(".q-title-input").value = qText;
@@ -594,7 +660,7 @@
     );
     addQuestionBlock(
       "無人島に1つだけ持っていくなら何？",
-      "ノヴァ\tWi-Fiルーター（電源はない）\n洋ちゃん\tテントと鍋セット\n藤やん\t大量の赤福\nみすたさん\tサバイバルナイフ\nオンちゃん\t着ぐるみ予備\nやすだくん\t牛乳10リットル"
+      "ノヴァ\tWi-Fiルーター（電源はないので、とりあえず砂浜に刺してオブジェとして拝み続ける予定）\n洋ちゃん\tテントと鍋セット\n藤やん\t大量の赤福\nみすたさん\tサバイバルナイフ\nオンちゃん\t着ぐるみ予備\nやすだくん\t牛乳10リットル"
     );
   }
 
@@ -609,13 +675,12 @@
       const raw = cards[i].querySelector(".q-answers-input").value.trim();
       if (!title || !raw) return alert(`第${i + 1}問の質問と回答をすべて入力してください`);
 
-      const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-      if (lines.length < 2) return alert(`第${i + 1}問の回答は2人以上入れてください`);
+      const rows = parseSpreadsheetPaste(raw);
+      if (rows.length < 2) return alert(`第${i + 1}問の回答は2人以上入れてください`);
 
-      const parsed = lines.map((line, idx) => {
-        const parts = line.includes("\t") ? line.split("\t") : line.split(/[,，]/);
-        const author = (parts[0] || `回答${idx + 1}`).trim();
-        const text = (parts.slice(1).join(" ") || parts[0]).trim();
+      const parsed = rows.map((cols, idx) => {
+        const author = (cols[0] || `回答${idx + 1}`).trim();
+        const text = (cols.slice(1).join(" ") || cols[0]).trim();
         return {
           id: "ans_" + idx,
           author: author,
@@ -785,11 +850,15 @@
         ? `${ans.isNova ? "【正解】" : ""}${escapeHtml(ans.author)}${ogiriCount > 0 ? ` (大喜利:${ogiriCount}票)` : ""}`
         : (isSelected ? "選択中（本命票）" : " ");
 
+      // 文字数に応じてクラスを切り替え
+      const textLen = (ans.text || "").length;
+      const lenClass = textLen > 75 ? "len-long" : (textLen > 28 ? "len-medium" : "");
+
       const box = document.createElement("div");
       box.className = `answer-box ${isSelected ? "selected-nova" : ""} ${isCorrectShown ? "is-correct" : ""}`;
       box.innerHTML = `
         ${votersHtml}
-        <div class="answer-main">${escapeHtml(ans.text)}</div>
+        <div class="answer-main ${lenClass}">${escapeHtml(ans.text)}</div>
         ${phase === "voting" ? `<button type="button" class="ogiri-btn ${isOgiriSelected ? "active" : ""}">面白い</button>` : ""}
         <div class="answer-footer">${footerText}</div>
       `;
