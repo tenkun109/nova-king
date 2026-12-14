@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ノヴァ王 オンライン</title>
+<style>
+  :root {
+    --panel-blue: #0026d4;
+    --panel-blue-dark: #00188f;
+    --panel-red: #d91c1c;
+    --panel-red-dark: #8f0e0e;
+    --yellow-bright: #ffe600;
+    --yellow-deep: #f5b800;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif; }
+  body {
+    min-height: 100vh;
+    background: #1a1a2e;
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  /* 集中線背景（水曜どうでしょう風） */
+  .sunburst-bg {
+    width: 100%;
+    min-height: 100vh;
+    background:
+      radial-gradient(circle, rgba(255,255,255,0.65) 10%, rgba(255,230,0,0.2) 55%, rgba(245,160,0,0.5) 100%),
+      repeating-conic-gradient(from 0deg, var(--yellow-bright) 0deg 4deg, var(--yellow-deep) 4deg 8deg);
+    color: #111;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px 16px 80px;
+  }
+
+  .container {
+    width: 100%;
+    max-width: 960px;
+    background: rgba(25, 28, 48, 0.95);
+    border-radius: 16px;
+    padding: 24px;
+    margin-top: 24px;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.45);
+    color: #fff;
+  }
+
+  h1, h2, h3 { text-align: center; margin-bottom: 16px; }
+  .title-logo {
+    font-size: 2.2rem;
+    font-weight: 900;
+    letter-spacing: 0.08em;
+    color: #ffe600;
+    text-shadow: 3px 3px 0 #000;
+  }
+
+  /* フォーム・ボタン類 */
+  label { display: block; font-weight: bold; margin: 12px 0 6px; font-size: 0.95rem; color: #ffd93d; }
+  input[type="text"], textarea, select {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 2px solid #444;
+    background: #111426;
+    color: #fff;
+    font-size: 1rem;
+  }
+  textarea { min-height: 110px; line-height: 1.5; }
+  .btn {
+    display: inline-block;
+    padding: 12px 24px;
+    border-radius: 10px;
+    border: none;
+    font-size: 1.05rem;
+    font-weight: bold;
+    cursor: pointer;
+    transition: transform 0.1s, opacity 0.2s;
+    text-align: center;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-primary { background: #ffe600; color: #111; box-shadow: 0 4px 0 #b89b00; }
+  .btn-blue { background: #2563eb; color: #fff; box-shadow: 0 4px 0 #1e3a8a; }
+  .btn-red { background: #dc2626; color: #fff; box-shadow: 0 4px 0 #7f1d1d; }
+  .btn-green { background: #16a34a; color: #fff; box-shadow: 0 4px 0 #14532d; }
+  .btn-sm { padding: 6px 14px; font-size: 0.9rem; }
+
+  .question-card {
+    background: #222645;
+    border: 1px solid #3f4675;
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 16px;
+  }
+
+  /* お題表示（デデン！） */
+  .topic-banner {
+    width: 100%;
+    max-width: 1040px;
+    text-align: center;
+    margin: 12px 0 24px;
+    animation: popIn 0.45s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+  }
+  .topic-only-stage {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    max-width: 1040px;
+    text-align: center;
+    padding: 40px 20px;
+  }
+  .q-badge {
+    display: inline-block;
+    background: #111;
+    color: #ffe600;
+    padding: 6px 20px;
+    border-radius: 999px;
+    font-weight: 900;
+    font-size: 1.1rem;
+    margin-bottom: 14px;
+  }
+  .topic-text {
+    font-size: clamp(1.8rem, 4.5vw, 3.4rem);
+    font-weight: 900;
+    color: #111;
+    text-shadow: 2px 2px 0 rgba(255,255,255,0.85);
+    line-height: 1.3;
+    word-break: break-word;
+  }
+  .topic-only-stage .topic-text {
+    font-size: clamp(2.4rem, 6vw, 4.5rem);
+    animation: deden 0.5s cubic-bezier(0.18, 0.89, 0.32, 1.35);
+  }
+
+  /* 添付画像風のグリッドパネル */
+  .answers-grid {
+    width: 100%;
+    max-width: 1080px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    background: #ffffff;
+    padding: 10px;
+    border-radius: 6px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+    margin-top: 28px;
+  }
+  @media (max-width: 768px) {
+    .answers-grid { grid-template-columns: repeat(2, 1fr); margin-top: 36px; }
+  }
+  @media (max-width: 480px) {
+    .answers-grid { grid-template-columns: 1fr; }
+  }
+
+  .answer-box {
+    position: relative;
+    background: var(--panel-blue);
+    color: #fff;
+    min-height: 185px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    cursor: pointer;
+    transition: transform 0.15s, background-color 0.5s ease, box-shadow 0.2s;
+    border: 4px solid transparent;
+    user-select: none;
+  }
+  .answer-box:hover { transform: translateY(-2px); }
+  .answer-box.selected-nova {
+    border-color: #ffe600;
+    box-shadow: 0 0 0 3px #111, 0 0 18px #ffe600;
+  }
+  .answer-box.is-correct {
+    background: var(--panel-red) !important;
+    animation: pulseRed 0.6s ease;
+  }
+  .answer-box.is-correct .answer-footer {
+    background: var(--panel-red-dark) !important;
+  }
+
+  .answer-main {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px 14px 12px;
+    text-align: center;
+    font-size: clamp(1.3rem, 2.5vw, 2rem);
+    font-weight: 900;
+    line-height: 1.35;
+    word-break: break-word;
+  }
+
+  .answer-footer {
+    background: var(--panel-blue-dark);
+    padding: 8px 10px;
+    text-align: center;
+    font-weight: bold;
+    font-size: 1rem;
+    min-height: 38px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: background-color 0.5s ease;
+  }
+
+  /* Among Us風 投票者アイコン（箱の上部に並ぶ） */
+  .voters-bar {
+    position: absolute;
+    top: -24px;
+    left: 8px;
+    right: 8px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    z-index: 10;
+    pointer-events: none;
+  }
+  .voter-chip {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    background: #111827;
+    color: #fff;
+    border: 2px solid #fff;
+    border-radius: 999px;
+    padding: 2px 8px 2px 2px;
+    font-size: 0.78rem;
+    font-weight: bold;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+    animation: popBounce 0.4s cubic-bezier(0.18, 0.89, 0.32, 1.35) backwards;
+  }
+  .voter-avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    object-fit: cover;
+    background: #4f46e5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    font-size: 0.85rem;
+    color: #fff;
+    flex-shrink: 0;
+  }
+
+  /* 大喜利いいねボタン */
+  .ogiri-btn {
+    position: absolute;
+    bottom: 44px;
+    right: 8px;
+    background: rgba(0,0,0,0.55);
+    color: #fff;
+    border: 1.5px solid rgba(255,255,255,0.5);
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 0.8rem;
+    font-weight: bold;
+    cursor: pointer;
+    z-index: 5;
+  }
+  .ogiri-btn.active {
+    background: #ff6b00;
+    border-color: #fff;
+    color: #fff;
+  }
+
+  /* 司会コントロールバー */
+  .host-bar {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: rgba(15, 18, 35, 0.96);
+    border-top: 2px solid #ffe600;
+    padding: 10px 16px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    z-index: 100;
+    color: #fff;
+  }
+  .status-pill {
+    background: #2d325a;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: bold;
+  }
+
+  /* 参加者リスト・スコアボード */
+  .player-list { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin: 16px 0; }
+  .player-pill {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: #262b4d;
+    padding: 6px 14px 6px 6px;
+    border-radius: 999px;
+    border: 1px solid #4c5494;
+    font-weight: bold;
+  }
+  .score-table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+  .score-table th, .score-table td { padding: 10px; border-bottom: 1px solid #383e6e; text-align: left; }
+  .score-table th { color: #ffe600; }
+
+  .hidden { display: none !important; }
+  .text-center { text-align: center; }
+  .mt-12 { margin-top: 12px; }
+  .mt-20 { margin-top: 20px; }
+  .help-text { font-size: 0.85rem; color: #b8c0ff; margin-top: 4px; }
+
+  @keyframes deden {
+    0% { transform: scale(0.3); opacity: 0; }
+    70% { transform: scale(1.08); opacity: 1; }
+    100% { transform: scale(1); }
+  }
+  @keyframes popBounce {
+    0% { transform: scale(0) translateY(10px); opacity: 0; }
+    100% { transform: scale(1) translateY(0); opacity: 1; }
+  }
+  @keyframes pulseRed {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.03); }
+    100% { transform: scale(1); }
+  }
+</style>
+</head>
+<body>
+
+<!-- ==================== 1. トップ画面（部屋作成 or 参加） ==================== -->
+<div id="view-home" class="container">
+  <div class="title-logo text-center">👑 ノヴァ王 オンライン</div>
+  <p class="text-center help-text mt-12">事前フォームの回答をコピペして、全員のブラウザで投票＆開票できるパーティゲーム</p>
+
+  <div id="home-menu" class="mt-20 text-center" style="display:flex; gap:16px; justify-content:center; flex-wrap:wrap;">
+    <button class="btn btn-primary" onclick="showSetup()">🛠 司会として部屋を作る</button>
+    <button class="btn btn-blue" onclick="showJoinForm()">🎮 ルームIDを入れて参加する</button>
+  </div>
+
+  <!-- ルームID入力参加フォーム -->
+  <div id="join-by-id-box" class="hidden mt-20">
+    <label>ルームID（URLの ?room= の後ろの文字）</label>
+    <input type="text" id="input-room-id" placeholder="例: NOVA123">
+    <div class="text-center mt-12">
+      <button class="btn btn-blue" onclick="goToRoomById()">部屋に入る</button>
+    </div>
+  </div>
+
+  <!-- 司会用セットアップ画面 -->
+  <div id="setup-box" class="hidden mt-20">
+    <h2>📋 質問と回答データの登録</h2>
+    <p class="help-text">Googleフォーム（スプレッドシート）から「名前」と「回答」の2列をコピーしてそのまま貼り付けられます。<br>※一番上の行（または「ノヴァ」を含む行）が自動的に正解（本物）になります。</p>
+
+    <div id="questions-editor" class="mt-12"></div>
+
+    <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center; margin: 16px 0;">
+      <button class="btn btn-blue btn-sm" onclick="addQuestionBlock()">＋ 質問を追加する</button>
+      <button class="btn btn-sm" style="background:#444;color:#fff;" onclick="loadSampleData()">📝 お試しサンプルを入れる</button>
+    </div>
+
+    <div class="text-center mt-20">
+      <button class="btn btn-primary" onclick="createRoom()">🚀 この内容で部屋を作成する！</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 2. 入室プロフィール設定画面 ==================== -->
+<div id="view-join" class="container hidden">
+  <div class="title-logo text-center">👑 ノヴァ王 オンライン</div>
+  <h2 class="mt-12">プレイヤー設定</h2>
+  <p class="text-center help-text">あなたの名前と、投票時に表示されるアイコン（Discordアイコンなど）を設定してください。</p>
+
+  <label>表示名（回答データと同じ名前にすると自分の回答への誤投票を防げます）</label>
+  <input type="text" id="player-name" placeholder="例: 洋ちゃん">
+
+  <label>アイコン画像（任意・未選択なら名前の頭文字アイコンになります）</label>
+  <input type="file" id="player-avatar-file" accept="image/*" style="color:#fff; margin-top:4px;">
+  <div id="avatar-preview-wrap" class="mt-12" style="display:flex; align-items:center; gap:10px;">
+    <div id="avatar-preview" class="voter-avatar" style="width:48px; height:48px; font-size:1.2rem;">?</div>
+    <span class="help-text">※画像は自動圧縮されるので重くなりません</span>
+  </div>
+
+  <div class="text-center mt-20">
+    <button class="btn btn-primary" onclick="joinRoom()">入室する！</button>
+  </div>
+</div>
+
+<!-- ==================== 3. 待機ロビー画面 ==================== -->
+<div id="view-lobby" class="container hidden">
+  <div class="title-logo text-center">👑 ノヴァ王 オンライン</div>
+  <h2 class="mt-12">待機ロビー（参加者募集中）</h2>
+
+  <div style="background:#111426; padding:14px; border-radius:10px; margin:16px 0; text-align:center;">
+    <div class="help-text">このURLをコピーしてDiscordに貼ってください</div>
+    <input type="text" id="share-url-input" readonly style="margin-top:8px; text-align:center; font-weight:bold; color:#ffe600;">
+    <button class="btn btn-blue btn-sm mt-12" onclick="copyShareUrl()">📋 招待URLをコピー</button>
+  </div>
+
+  <h3>現在の参加者（<span id="lobby-count">0</span>人）</h3>
+  <div id="lobby-players" class="player-list"></div>
+
+  <div id="lobby-host-controls" class="hidden text-center mt-20">
+    <p class="help-text">全員揃ったらゲームを開始してください（全 <span id="total-q-count">0</span> 問）</p>
+    <button class="btn btn-primary mt-12" onclick="hostSetPhase('topic')">🎬 第1問のお題を出す（デデン！）</button>
+  </div>
+  <div id="lobby-guest-wait" class="text-center mt-20 help-text">
+    司会者がゲームを開始するまでお待ちください…
+  </div>
+</div>
+
+<!-- ==================== 4. ゲーム本編画面（集中線UI） ==================== -->
+<div id="view-game" class="sunburst-bg hidden">
+
+  <!-- フェーズ1：お題のみ大きく表示（デデン！） -->
+  <div id="stage-topic-only" class="topic-only-stage hidden">
+    <div class="q-badge" id="topic-only-badge">第1問</div>
+    <div class="topic-text" id="topic-only-text">スイカって何いろ？</div>
+  </div>
+
+  <!-- フェーズ2〜4：お題バナー ＋ 青いグリッドパネル -->
+  <div id="stage-grid-wrap" class="hidden" style="width:100%; display:flex; flex-direction:column; align-items:center;">
+    <div class="topic-banner">
+      <div class="q-badge" id="grid-q-badge">第1問</div>
+      <div class="topic-text" id="grid-q-text">スイカって何いろ？</div>
+      <div id="instruction-banner" style="margin-top:10px; display:inline-block; background:#111; color:#fff; padding:6px 18px; border-radius:8px; font-weight:bold; font-size:0.95rem;">
+        どれがノヴァ本人の回答かタップして投票しよう！
+      </div>
+    </div>
+
+    <div id="answers-grid" class="answers-grid"></div>
+
+    <!-- スコアボード（正解発表時に表示） -->
+    <div id="scoreboard-box" class="container hidden" style="max-width:720px; margin-top:28px;">
+      <h3>🏆 現在のスコア</h3>
+      <table class="score-table">
+        <thead>
+          <tr><th>プレイヤー</th><th>合計点</th><th>内訳</th></tr>
+        </thead>
+        <tbody id="scoreboard-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- 司会者専用コントロールバー -->
+  <div id="host-control-bar" class="host-bar hidden">
+    <span class="status-pill" id="host-vote-status">投票状況: 0 / 0人</span>
+    <button id="btn-to-grid" class="btn btn-blue btn-sm hidden" onclick="hostSetPhase('voting')">🟦 回答一覧＆投票開始</button>
+    <button id="btn-reveal-votes" class="btn btn-primary btn-sm hidden" onclick="hostSetPhase('votes_revealed')">👀 準備OK（投票アイコン開票！）</button>
+    <button id="btn-reveal-answer" class="btn btn-red btn-sm hidden" onclick="hostRevealAnswer()">🚨 正解発表（箱を赤色にする）</button>
+    <button id="btn-next-question" class="btn btn-green btn-sm hidden" onclick="hostNextQuestion()">➡ 次の問題へ</button>
+    <button id="btn-finish-game" class="btn btn-primary btn-sm hidden" onclick="hostSetPhase('finished')">👑 最終結果発表</button>
+  </div>
+</div>
+
+<!-- ==================== 5. 最終結果画面 ==================== -->
+<div id="view-result" class="sunburst-bg hidden">
+  <div class="container" style="max-width:760px;">
+    <div class="title-logo text-center">👑 ノヴァ王 結果発表 👑</div>
+    <div id="winner-announce" class="text-center mt-20" style="font-size:1.6rem; font-weight:900; color:#ffe600;"></div>
+    <table class="score-table mt-20">
+      <thead>
+        <tr><th>順位</th><th>プレイヤー</th><th>合計点</th><th>内訳</th></tr>
+      </thead>
+      <tbody id="final-scoreboard-body"></tbody>
+    </table>
+    <div class="text-center mt-20">
+      <button class="btn btn-blue" onclick="location.href=location.pathname">トップに戻る</button>
+    </div>
+  </div>
+</div>
+
+<!-- Firebase SDK (Compat版で1ファイル動作) -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+<script>
+  // ▼ あなたのFirebase設定
+  const firebaseConfig = {
+    apiKey: "AIzaSyApffOWoxvyt4WmvWpO-ST6wGCKhqiL2hY",
+    authDomain: "nova-king-project.firebaseapp.com",
+    databaseURL: "https://nova-king-project-default-rtdb.firebaseio.com",
+    projectId: "nova-king-project",
+    storageBucket: "nova-king-project.firebasestorage.app",
+    messagingSenderId: "1063944381908",
+    appId: "1:1063944381908:web:01e359567a7b2ba57ae241",
+    measurementId: "G-1357ZMBDE5"
+  };
+
+  firebase.initializeApp(firebaseConfig);
+  const db = firebase.database();
+
+  // 状態管理
+  let currentRoomId = new URLSearchParams(location.search).get("room") || "";
+  let myPlayerId = localStorage.getItem("nova_player_id") || ("p_" + Math.random().toString(36).slice(2, 10));
+  localStorage.setItem("nova_player_id", myPlayerId);
+  let myAvatarBase64 = "";
+  let isHost = false;
+  let roomData = null;
+
+  // 初期表示分岐
+  window.addEventListener("DOMContentLoaded", () => {
+    if (currentRoomId) {
+      isHost = (localStorage.getItem("nova_host_" + currentRoomId) === "1");
+      switchView("view-join");
+      const savedName = localStorage.getItem("nova_player_name");
+      if (savedName) document.getElementById("player-name").value = savedName;
+    } else {
+      addQuestionBlock();
+    }
+  });
+
+  function switchView(id) {
+    ["view-home", "view-join", "view-lobby", "view-game", "view-result"].forEach(v => {
+      document.getElementById(v).classList.add("hidden");
+    });
+    document.getElementById(id).classList.remove("hidden");
+  }
+
+  function showSetup() {
+    document.getElementById("setup-box").classList.remove("hidden");
+    document.getElementById("join-by-id-box").classList.add("hidden");
+  }
+
+  function showJoinForm() {
+    document.getElementById("join-by-id-box").classList.remove("hidden");
+    document.getElementById("setup-box").classList.add("hidden");
+  }
+
+  function goToRoomById() {
+    const id = document.getElementById("input-room-id").value.trim().toUpperCase();
+    if (!id) return alert("ルームIDを入力してください");
+    location.href = `${location.pathname}?room=${id}`;
+  }
+
+  // 質問ブロック追加（司会セットアップ）
+  let qBlockCounter = 0;
+  function addQuestionBlock(qText = "", rawAnswers = "") {
+    qBlockCounter++;
+    const wrap = document.getElementById("questions-editor");
+    const div = document.createElement("div");
+    div.className = "question-card";
+    div.innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <strong style="color:#ffe600;">第${qBlockCounter}問</strong>
+        <button class="btn btn-red btn-sm" onclick="this.closest('.question-card').remove()">削除</button>
+      </div>
+      <label>質問（お題）</label>
+      <input type="text" class="q-title-input" placeholder="例: スイカって何いろ？" value="${escapeHtml(qText)}">
+      <label>回答リスト（名前 と 回答 をタブまたはカンマ区切りで貼り付け / 1行目が正解）</label>
+      <textarea class="q-answers-input" placeholder="ノヴァ	みどりと黒
+洋ちゃん	あか
+藤やん	きいろ
+みすたさん	あか
+オンちゃん	黄色
+やすだくん	あか">${escapeHtml(rawAnswers)}</textarea>
+    `;
+    wrap.appendChild(div);
+  }
+
+  function loadSampleData() {
+    document.getElementById("questions-editor").innerHTML = "";
+    qBlockCounter = 0;
+    addQuestionBlock(
+      "スイカって何いろ？",
+      "ノヴァ\tみどりと黒\n洋ちゃん\tあか\n藤やん\tきいろ\nみすたさん\tあか\nオンちゃん\t黄色\nやすだくん\tあか"
+    );
+    addQuestionBlock(
+      "無人島に1つだけ持っていくなら何？",
+      "ノヴァ\tWi-Fiルーター（電源はない）\n洋ちゃん\tテントと鍋セット\n藤やん\t大量の赤福\nみすたさん\tサバイバルナイフ\nオンちゃん\t着ぐるみ予備\nやすだくん\t牛乳10リットル"
+    );
+  }
+
+  // ルーム作成
+  async function createRoom() {
+    const cards = document.querySelectorAll(".question-card");
+    if (cards.length === 0) return alert("質問を1つ以上追加してください");
+
+    const questions = [];
+    for (let i = 0; i < cards.length; i++) {
+      const title = cards[i].querySelector(".q-title-input").value.trim();
+      const raw = cards[i].querySelector(".q-answers-input").value.trim();
+      if (!title || !raw) return alert(`第${i + 1}問の質問と回答をすべて入力してください`);
+
+      const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      if (lines.length < 2) return alert(`第${i + 1}問の回答は2人以上入れてください`);
+
+      const parsed = lines.map((line, idx) => {
+        const parts = line.includes("\t") ? line.split("\t") : line.split(/[,，]/);
+        const author = (parts[0] || `回答${idx + 1}`).trim();
+        const text = (parts.slice(1).join(" ") || parts[0]).trim();
+        return {
+          id: "ans_" + idx,
+          author: author,
+          text: text,
+          isNova: idx === 0 // 1行目を正解（ノヴァさん本人）とする
+        };
+      });
+
+      // シャッフルして保存
+      const shuffled = [...parsed].sort(() => Math.random() - 0.5);
+      questions.push({
+        title,
+        answers: shuffled
+      });
+    }
+
+    const roomId = Math.random().toString(36).substring(2, 7).toUpperCase();
+    await db.ref("rooms/" + roomId).set({
+      createdAt: Date.now(),
+      hostId: myPlayerId,
+      phase: "lobby", // lobby | topic | voting | votes_revealed | answer_revealed | finished
+      currentQIndex: 0,
+      questions: questions,
+      players: {},
+      votes: {},
+      ogiriVotes: {},
+      scores: {}
+    });
+
+    localStorage.setItem("nova_host_" + roomId, "1");
+    location.href = `${location.pathname}?room=${roomId}`;
+  }
+
+  // 画像リサイズ圧縮（DB容量節約）
+  document.getElementById("player-avatar-file").addEventListener("change", (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement("canvas");
+        const size = 96;
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext("2d");
+        const minSide = Math.min(img.width, img.height);
+        const sx = (img.width - minSide) / 2;
+        const sy = (img.height - minSide) / 2;
+        ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+        myAvatarBase64 = canvas.toDataURL("image/jpeg", 0.75);
+        const preview = document.getElementById("avatar-preview");
+        preview.innerHTML = `<img src="${myAvatarBase64}" style="width:100%;height:100%;border-radius:50%;object-fit:cover;">`;
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+
+  // ルーム入室
+  async function joinRoom() {
+    const name = document.getElementById("player-name").value.trim();
+    if (!name) return alert("名前を入力してください");
+    localStorage.setItem("nova_player_name", name);
+
+    const snap = await db.ref("rooms/" + currentRoomId).once("value");
+    if (!snap.exists()) return alert("指定されたルームが見つかりません。URLを確認してください。");
+
+    const data = snap.val();
+    if (data.hostId === myPlayerId) isHost = true;
+
+    await db.ref(`rooms/${currentRoomId}/players/${myPlayerId}`).set({
+      name: name,
+      avatar: myAvatarBase64 || "",
+      joinedAt: Date.now()
+    });
+
+    startListeningRoom();
+  }
+
+  // リアルタイム同期リスナー
+  function startListeningRoom() {
+    db.ref("rooms/" + currentRoomId).on("value", (snapshot) => {
+      roomData = snapshot.val();
+      if (!roomData) return;
+      renderApp();
+    });
+  }
+
+  function renderApp() {
+    const phase = roomData.phase;
+    const players = roomData.players || {};
+    const playerList = Object.entries(players);
+
+    if (phase === "lobby") {
+      switchView("view-lobby");
+      document.getElementById("share-url-input").value = location.href;
+      document.getElementById("lobby-count").textContent = playerList.length;
+      document.getElementById("total-q-count").textContent = (roomData.questions || []).length;
+
+      const listEl = document.getElementById("lobby-players");
+      listEl.innerHTML = playerList.map(([pid, p]) => `
+        <div class="player-pill">
+          ${renderAvatarHtml(p, 32)}
+          <span>${escapeHtml(p.name)} ${pid === roomData.hostId ? "👑" : ""}</span>
+        </div>
+      `).join("");
+
+      if (isHost) {
+        document.getElementById("lobby-host-controls").classList.remove("hidden");
+        document.getElementById("lobby-guest-wait").classList.add("hidden");
+      } else {
+        document.getElementById("lobby-host-controls").classList.add("hidden");
+        document.getElementById("lobby-guest-wait").classList.remove("hidden");
+      }
+      return;
+    }
+
+    if (phase === "finished") {
+      switchView("view-result");
+      renderFinalResult();
+      return;
+    }
+
+    // ゲーム中画面
+    switchView("view-game");
+    const qIdx = roomData.currentQIndex || 0;
+    const qObj = roomData.questions[qIdx];
+    const totalQ = roomData.questions.length;
+
+    // 司会バー制御
+    if (isHost) {
+      document.getElementById("host-control-bar").classList.remove("hidden");
+      const currentVotes = (roomData.votes && roomData.votes[qIdx]) ? Object.keys(roomData.votes[qIdx]).length : 0;
+      document.getElementById("host-vote-status").textContent = `投票済み: ${currentVotes} / ${playerList.length}人`;
+
+      ["btn-to-grid", "btn-reveal-votes", "btn-reveal-answer", "btn-next-question", "btn-finish-game"].forEach(id => {
+        document.getElementById(id).classList.add("hidden");
+      });
+
+      if (phase === "topic") {
+        document.getElementById("btn-to-grid").classList.remove("hidden");
+      } else if (phase === "voting") {
+        document.getElementById("btn-reveal-votes").classList.remove("hidden");
+      } else if (phase === "votes_revealed") {
+        document.getElementById("btn-reveal-answer").classList.remove("hidden");
+      } else if (phase === "answer_revealed") {
+        if (qIdx + 1 < totalQ) {
+          document.getElementById("btn-next-question").classList.remove("hidden");
+        } else {
+          document.getElementById("btn-finish-game").classList.remove("hidden");
+        }
+      }
+    }
+
+    // フェーズ1：お題のみ大きく（デデン！）
+    if (phase === "topic") {
+      document.getElementById("stage-topic-only").classList.remove("hidden");
+      document.getElementById("stage-grid-wrap").classList.add("hidden");
+      document.getElementById("topic-only-badge").textContent = `第${qIdx + 1}問 / 全${totalQ}問`;
+      document.getElementById("topic-only-text").textContent = qObj.title;
+      return;
+    }
+
+    // フェーズ2〜4：グリッド表示
+    document.getElementById("stage-topic-only").classList.add("hidden");
+    document.getElementById("stage-grid-wrap").classList.remove("hidden");
+    document.getElementById("grid-q-badge").textContent = `第${qIdx + 1}問 / 全${totalQ}問`;
+    document.getElementById("grid-q-text").textContent = qObj.title;
+
+    const instBanner = document.getElementById("instruction-banner");
+    if (phase === "voting") {
+      instBanner.textContent = "👆 ノヴァ本人の回答をタップで選択！（右下の🔥で大喜利投票もOK）";
+      instBanner.style.background = "#111";
+    } else if (phase === "votes_revealed") {
+      instBanner.textContent = "👀 投票オープン！みんなの予想はこうなりました！";
+      instBanner.style.background = "#2563eb";
+    } else if (phase === "answer_revealed") {
+      instBanner.textContent = "🚨 正解発表！赤色のパネルがノヴァ本人の回答です！";
+      instBanner.style.background = "#dc2626";
+    }
+
+    const qVotes = (roomData.votes && roomData.votes[qIdx]) || {};
+    const qOgiri = (roomData.ogiriVotes && roomData.ogiriVotes[qIdx]) || {};
+    const myVote = qVotes[myPlayerId] || "";
+    const myOgiri = qOgiri[myPlayerId] || "";
+    const myName = (players[myPlayerId] && players[myPlayerId].name) || "";
+
+    const gridEl = document.getElementById("answers-grid");
+    gridEl.innerHTML = qObj.answers.map((ans) => {
+      const isSelected = (myVote === ans.id);
+      const isCorrectShown = (phase === "answer_revealed" && ans.isNova);
+      const isOgiriSelected = (myOgiri === ans.id);
+
+      // このパネルに投票した人一覧
+      const votersForThis = Object.entries(qVotes)
+        .filter(([pid, targetAnsId]) => targetAnsId === ans.id && players[pid])
+        .map(([pid]) => players[pid]);
+
+      // 大喜利票数
+      const ogiriCount = Object.values(qOgiri).filter(targetAnsId => targetAnsId === ans.id).length;
+
+      let votersHtml = "";
+      if (phase === "votes_revealed" || phase === "answer_revealed") {
+        votersHtml = `<div class="voters-bar">` + votersForThis.map((vp, i) => `
+          <div class="voter-chip" style="animation-delay: ${i * 0.08}s">
+            ${renderAvatarHtml(vp, 28)}
+            <span>${escapeHtml(vp.name)}</span>
+          </div>
+        `).join("") + `</div>`;
+      }
+
+      const footerText = (phase === "answer_revealed")
+        ? `${ans.isNova ? "👑 " : ""}${escapeHtml(ans.author)}${ogiriCount > 0 ? ` (🔥${ogiriCount})` : ""}`
+        : (isSelected ? "✅ あなたの本命票" : " ");
+
+      return `
+        <div class="answer-box ${isSelected ? "selected-nova" : ""} ${isCorrectShown ? "is-correct" : ""}"
+             onclick="castVote('${ans.id}', '${escapeHtml(ans.author)}')">
+          ${votersHtml}
+          <div class="answer-main">${escapeHtml(ans.text)}</div>
+          ${phase === "voting" ? `
+            <button class="ogiri-btn ${isOgiriSelected ? "active" : ""}"
+                    onclick="event.stopPropagation(); castOgiriVote('${ans.id}')">
+              🔥 面白い
+            </button>
+          ` : ""}
+          <div class="answer-footer">${footerText}</div>
+        </div>
+      `;
+    }).join("");
+
+    // 正解発表時のスコアボード
+    const sbBox = document.getElementById("scoreboard-box");
+    if (phase === "answer_revealed") {
+      sbBox.classList.remove("hidden");
+      renderScoreboard("scoreboard-body");
+    } else {
+      sbBox.classList.add("hidden");
+    }
+  }
+
+  // 投票処理
+  function castVote(ansId, authorName) {
+    if (roomData.phase !== "voting") return;
+    const myName = (roomData.players[myPlayerId] && roomData.players[myPlayerId].name) || "";
+    if (myName && authorName && myName === authorName) {
+      alert("自分の回答には投票できません！");
+      return;
+    }
+    const qIdx = roomData.currentQIndex || 0;
+    db.ref(`rooms/${currentRoomId}/votes/${qIdx}/${myPlayerId}`).set(ansId);
+  }
+
+  function castOgiriVote(ansId) {
+    if (roomData.phase !== "voting") return;
+    const qIdx = roomData.currentQIndex || 0;
+    db.ref(`rooms/${currentRoomId}/ogiriVotes/${qIdx}/${myPlayerId}`).set(ansId);
+  }
+
+  // 司会進行操作
+  function hostSetPhase(newPhase) {
+    db.ref(`rooms/${currentRoomId}/phase`).set(newPhase);
+  }
+
+  function hostRevealAnswer() {
+    // スコア計算して保存
+    const qIdx = roomData.currentQIndex || 0;
+    const qObj = roomData.questions[qIdx];
+    const players = roomData.players || {};
+    const qVotes = (roomData.votes && roomData.votes[qIdx]) || {};
+    const qOgiri = (roomData.ogiriVotes && roomData.ogiriVotes[qIdx]) || {};
+
+    const correctAns = qObj.answers.find(a => a.isNova);
+    const currentScores = roomData.scores || {};
+
+    // プレイヤー名 -> playerId の逆引き
+    const nameToPid = {};
+    Object.entries(players).forEach(([pid, p]) => {
+      nameToPid[p.name] = pid;
+      if (!currentScores[pid]) currentScores[pid] = { total: 0, correct: 0, trick: 0, ogiri: 0 };
+    });
+
+    // ① 正解当て (+2点) & 騙し (+1点/人)
+    Object.entries(qVotes).forEach(([voterPid, votedAnsId]) => {
+      if (!currentScores[voterPid]) currentScores[voterPid] = { total: 0, correct: 0, trick: 0, ogiri: 0 };
+      if (correctAns && votedAnsId === correctAns.id) {
+        currentScores[voterPid].correct += 2;
+        currentScores[voterPid].total += 2;
+      } else {
+        const pickedAns = qObj.answers.find(a => a.id === votedAnsId);
+        if (pickedAns && nameToPid[pickedAns.author]) {
+          const authorPid = nameToPid[pickedAns.author];
+          currentScores[authorPid].trick += 1;
+          currentScores[authorPid].total += 1;
+        }
+      }
+    });
+
+    // ② 大喜利票 (+1点/票)
+    Object.values(qOgiri).forEach((votedAnsId) => {
+      const pickedAns = qObj.answers.find(a => a.id === votedAnsId);
+      if (pickedAns && nameToPid[pickedAns.author]) {
+        const authorPid = nameToPid[pickedAns.author];
+        currentScores[authorPid].ogiri += 1;
+        currentScores[authorPid].total += 1;
+      }
+    });
+
+    db.ref(`rooms/${currentRoomId}`).update({
+      scores: currentScores,
+      phase: "answer_revealed"
+    });
+  }
+
+  function hostNextQuestion() {
+    const nextIdx = (roomData.currentQIndex || 0) + 1;
+    db.ref(`rooms/${currentRoomId}`).update({
+      currentQIndex: nextIdx,
+      phase: "topic"
+    });
+  }
+
+  function renderScoreboard(tbodyId) {
+    const players = roomData.players || {};
+    const scores = roomData.scores || {};
+    const rows = Object.entries(players).map(([pid, p]) => {
+      const s = scores[pid] || { total: 0, correct: 0, trick: 0, ogiri: 0 };
+      return { pid, p, s };
+    }).sort((a, b) => b.s.total - a.s.total);
+
+    document.getElementById(tbodyId).innerHTML = rows.map((r, idx) => `
+      <tr>
+        ${tbodyId === "final-scoreboard-body" ? `<td><strong>${idx + 1}位</strong></td>` : ""}
+        <td>
+          <div style="display:flex; align-items:center; gap:8px;">
+            ${renderAvatarHtml(r.p, 28)}
+            <strong>${escapeHtml(r.p.name)}</strong>
+          </div>
+        </td>
+        <td><strong style="color:#ffe600; font-size:1.15rem;">${r.s.total} pt</strong></td>
+        <td style="font-size:0.85rem; color:#ccc;">正解:${r.s.correct} / 騙し:${r.s.trick} / 大喜利:${r.s.ogiri}</td>
+      </tr>
+    `).join("");
+  }
+
+  function renderFinalResult() {
+    const players = roomData.players || {};
+    const scores = roomData.scores || {};
+    const sorted = Object.entries(players).map(([pid, p]) => ({
+      name: p.name,
+      total: (scores[pid] && scores[pid].total) || 0
+    })).sort((a, b) => b.total - a.total);
+
+    if (sorted.length > 0) {
+      document.getElementById("winner-announce").textContent = `🎉 優勝（ノヴァ王）：${sorted[0].name}（${sorted[0].total} pt）🎉`;
+    }
+    renderScoreboard("final-scoreboard-body");
+  }
+
+  function renderAvatarHtml(player, size = 32) {
+    if (player.avatar) {
+      return `<img src="${player.avatar}" style="width:${size}px;height:${size}px;border-radius:50%;object-fit:cover;flex-shrink:0;">`;
+    }
+    const initial = (player.name || "?").slice(0, 1);
+    return `<div class="voter-avatar" style="width:${size}px;height:${size}px;">${escapeHtml(initial)}</div>`;
+  }
+
+  function copyShareUrl() {
+    const input = document.getElementById("share-url-input");
+    input.select();
+    navigator.clipboard.writeText(input.value);
+    alert("招待URLをコピーしました！Discordに貼り付けてください。");
+  }
+
+  function escapeHtml(str) {
+    return String(str || "")
+      .replace(/&/g, "&")
+      .replace(/</g, "<")
+      .replace(/>/g, ">")
+      .replace(/"/g, """);
+  }
+</script>
+</body>
+</html>
