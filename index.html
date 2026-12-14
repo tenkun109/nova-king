@@ -200,8 +200,7 @@
     position: relative;
     background: var(--panel-blue);
     color: #fff;
-    min-height: 185px;
-    max-height: 320px;
+    height: 225px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
@@ -223,31 +222,51 @@
     background: var(--panel-red-dark) !important;
   }
 
-  /* 文字数に応じた自動サイズ調整 */
   .answer-main {
     flex: 1;
     display: flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
-    padding: 20px 14px 12px;
+    padding: 18px 14px 36px;
     text-align: center;
     font-size: clamp(1.3rem, 2.5vw, 2rem);
     font-weight: 900;
     line-height: 1.35;
     word-break: break-word;
     white-space: pre-wrap;
-    overflow-y: auto;
+    overflow: hidden;
   }
   .answer-main.len-medium {
-    font-size: clamp(1.05rem, 1.8vw, 1.35rem);
-    line-height: 1.45;
+    font-size: clamp(1rem, 1.6vw, 1.25rem);
+    line-height: 1.4;
   }
   .answer-main.len-long {
-    font-size: clamp(0.9rem, 1.35vw, 1.05rem);
-    line-height: 1.5;
+    font-size: 0.92rem;
+    font-weight: 700;
+    line-height: 1.45;
     align-items: flex-start;
+    justify-content: flex-start;
     text-align: left;
-    padding: 18px 14px 36px;
+  }
+
+  .read-more-btn {
+    position: absolute;
+    bottom: 44px;
+    left: 8px;
+    background: #ffe600;
+    color: #111;
+    border: none;
+    border-radius: 999px;
+    padding: 4px 11px;
+    font-size: 0.78rem;
+    font-weight: 900;
+    cursor: pointer;
+    z-index: 6;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.45);
+  }
+  .read-more-btn:hover {
+    background: #fff;
   }
 
   .answer-footer {
@@ -317,12 +336,65 @@
     font-size: 0.8rem;
     font-weight: bold;
     cursor: pointer;
-    z-index: 5;
+    z-index: 6;
   }
   .ogiri-btn.active {
     background: #ff6b00;
     border-color: #fff;
     color: #fff;
+  }
+
+  /* 全文読書モーダル */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.82);
+    z-index: 500;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .modal-card {
+    width: 100%;
+    max-width: 760px;
+    max-height: 86vh;
+    background: #14172a;
+    border: 2px solid #ffe600;
+    border-radius: 16px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    color: #fff;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.8);
+  }
+  .modal-header {
+    padding: 14px 20px;
+    background: #0d1020;
+    border-bottom: 1px solid #353b66;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: bold;
+    color: #ffe600;
+  }
+  .modal-body {
+    padding: 20px;
+    overflow-y: auto;
+    font-size: 1.05rem;
+    line-height: 1.75;
+    white-space: pre-wrap;
+    word-break: break-word;
+    color: #f3f4f6;
+  }
+  .modal-footer {
+    padding: 12px 20px;
+    background: #0d1020;
+    border-top: 1px solid #353b66;
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    flex-wrap: wrap;
   }
 
   .host-bar {
@@ -388,7 +460,23 @@
 </head>
 <body>
 
-<div id="version-badge" class="version-tag">v1.5</div>
+<div id="version-badge" class="version-tag">v1.6</div>
+
+<!-- 全文表示モーダル -->
+<div id="fulltext-modal" class="modal-backdrop hidden">
+  <div class="modal-card">
+    <div class="modal-header">
+      <span id="modal-char-count">全文表示</span>
+      <button type="button" id="btn-close-modal-x" class="btn btn-sm" style="background:#374151;color:#fff;">閉じる</button>
+    </div>
+    <div class="modal-body" id="modal-fulltext-body"></div>
+    <div class="modal-footer" id="modal-action-footer">
+      <button type="button" id="btn-modal-vote" class="btn btn-primary btn-sm hidden">この回答に本命票を入れる</button>
+      <button type="button" id="btn-modal-ogiri" class="btn btn-sm hidden" style="background:#ff6b00;color:#fff;">面白い（大喜利票）</button>
+      <button type="button" id="btn-close-modal" class="btn btn-blue btn-sm">閉じる</button>
+    </div>
+  </div>
+</div>
 
 <!-- 1. トップ画面 -->
 <div id="view-home" class="container">
@@ -412,7 +500,7 @@
   <!-- 司会用セットアップ画面 -->
   <div id="setup-box" class="hidden mt-20">
     <h2>質問と回答データの登録</h2>
-    <p class="help-text">Googleフォーム（スプレッドシート）から「名前」と「回答」の2列をコピーしてそのまま貼り付けられます（長文・セル内改行もOK）。<br>※一番上の行が自動的に正解（ノヴァ本人）になります。</p>
+    <p class="help-text">Googleフォーム（スプレッドシート）から「名前」と「回答」の2列をコピーしてそのまま貼り付けられます（10,000文字の超長文・改行も完全対応）。<br>※一番上の行が自動的に正解（ノヴァ本人）になります。</p>
 
     <div id="questions-editor" class="mt-12"></div>
 
@@ -557,6 +645,7 @@
   let isHost = false;
   let roomData = null;
   let qBlockCounter = 0;
+  let modalTargetAns = null;
 
   function escapeHtml(str) {
     const div = document.createElement("div");
@@ -564,7 +653,7 @@
     return div.innerHTML;
   }
 
-  // スプレッドシートのセル内改行（ダブルクォーテーション囲み）に対応したパーサー
+  // スプレッドシートのセル内改行・超長文対応パーサー
   function parseSpreadsheetPaste(raw) {
     const rows = [];
     let currentRow = [];
@@ -614,6 +703,46 @@
     return rows.filter(r => r.some(c => c.trim() !== ""));
   }
 
+  function openFullTextModal(ans) {
+    modalTargetAns = ans;
+    const len = (ans.text || "").length;
+    document.getElementById("modal-char-count").textContent = `回答全文（${len.toLocaleString()}文字）`;
+    document.getElementById("modal-fulltext-body").textContent = ans.text || "";
+
+    const btnVote = document.getElementById("btn-modal-vote");
+    const btnOgiri = document.getElementById("btn-modal-ogiri");
+    if (roomData && roomData.phase === "voting") {
+      btnVote.classList.remove("hidden");
+      btnOgiri.classList.remove("hidden");
+    } else {
+      btnVote.classList.add("hidden");
+      btnOgiri.classList.add("hidden");
+    }
+    document.getElementById("fulltext-modal").classList.remove("hidden");
+  }
+
+  function closeFullTextModal() {
+    document.getElementById("fulltext-modal").classList.add("hidden");
+    modalTargetAns = null;
+  }
+
+  function castNovaVote(ans) {
+    if (!roomData || roomData.phase !== "voting") return;
+    const qIdx = roomData.currentQIndex || 0;
+    const myName = (roomData.players[myPlayerId] && roomData.players[myPlayerId].name) || "";
+    if (myName && ans.author && myName === ans.author) {
+      alert("自分の回答には投票できません！");
+      return;
+    }
+    db.ref(`rooms/${currentRoomId}/votes/${qIdx}/${myPlayerId}`).set(ans.id);
+  }
+
+  function castOgiriVote(ans) {
+    if (!roomData || roomData.phase !== "voting") return;
+    const qIdx = roomData.currentQIndex || 0;
+    db.ref(`rooms/${currentRoomId}/ogiriVotes/${qIdx}/${myPlayerId}`).set(ans.id);
+  }
+
   function switchView(id) {
     ["view-home", "view-join", "view-lobby", "view-game", "view-result"].forEach(v => {
       document.getElementById(v).classList.add("hidden");
@@ -660,7 +789,7 @@
     );
     addQuestionBlock(
       "無人島に1つだけ持っていくなら何？",
-      "ノヴァ\tWi-Fiルーター（電源はないので、とりあえず砂浜に刺してオブジェとして拝み続ける予定）\n洋ちゃん\tテントと鍋セット\n藤やん\t大量の赤福\nみすたさん\tサバイバルナイフ\nオンちゃん\t着ぐるみ予備\nやすだくん\t牛乳10リットル"
+      "ノヴァ\tWi-Fiルーター（電源はないので、とりあえず砂浜に刺してオブジェとして拝み続ける予定。10,000文字の長文でも「全文を読む」ボタンから快適にスクロールして読めるようになります！）\n洋ちゃん\tテントと鍋セット\n藤やん\t大量の赤福\nみすたさん\tサバイバルナイフ\nオンちゃん\t着ぐるみ予備\nやすだくん\t牛乳10リットル"
     );
   }
 
@@ -850,35 +979,37 @@
         ? `${ans.isNova ? "【正解】" : ""}${escapeHtml(ans.author)}${ogiriCount > 0 ? ` (大喜利:${ogiriCount}票)` : ""}`
         : (isSelected ? "選択中（本命票）" : " ");
 
-      // 文字数に応じてクラスを切り替え
-      const textLen = (ans.text || "").length;
-      const lenClass = textLen > 75 ? "len-long" : (textLen > 28 ? "len-medium" : "");
+      const fullText = ans.text || "";
+      const textLen = fullText.length;
+      const isVeryLong = textLen > 95;
+      const previewText = isVeryLong ? (fullText.slice(0, 90) + "…") : fullText;
+      const lenClass = isVeryLong ? "len-long" : (textLen > 28 ? "len-medium" : "");
 
       const box = document.createElement("div");
       box.className = `answer-box ${isSelected ? "selected-nova" : ""} ${isCorrectShown ? "is-correct" : ""}`;
       box.innerHTML = `
         ${votersHtml}
-        <div class="answer-main ${lenClass}">${escapeHtml(ans.text)}</div>
+        <div class="answer-main ${lenClass}">${escapeHtml(previewText)}</div>
+        ${isVeryLong ? `<button type="button" class="read-more-btn">全文を読む (${textLen.toLocaleString()}字)</button>` : ""}
         ${phase === "voting" ? `<button type="button" class="ogiri-btn ${isOgiriSelected ? "active" : ""}">面白い</button>` : ""}
         <div class="answer-footer">${footerText}</div>
       `;
 
-      box.addEventListener("click", () => {
-        if (roomData.phase !== "voting") return;
-        const myName = (roomData.players[myPlayerId] && roomData.players[myPlayerId].name) || "";
-        if (myName && ans.author && myName === ans.author) {
-          alert("自分の回答には投票できません！");
-          return;
-        }
-        db.ref(`rooms/${currentRoomId}/votes/${qIdx}/${myPlayerId}`).set(ans.id);
-      });
+      box.addEventListener("click", () => castNovaVote(ans));
+
+      const readMoreBtn = box.querySelector(".read-more-btn");
+      if (readMoreBtn) {
+        readMoreBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          openFullTextModal(ans);
+        });
+      }
 
       const ogiriBtn = box.querySelector(".ogiri-btn");
       if (ogiriBtn) {
         ogiriBtn.addEventListener("click", (e) => {
           e.stopPropagation();
-          if (roomData.phase !== "voting") return;
-          db.ref(`rooms/${currentRoomId}/ogiriVotes/${qIdx}/${myPlayerId}`).set(ans.id);
+          castOgiriVote(ans);
         });
       }
 
@@ -984,6 +1115,20 @@
     const initial = (player.name || "?").slice(0, 1);
     return `<div class="voter-avatar" style="width:${size}px;height:${size}px;">${escapeHtml(initial)}</div>`;
   }
+
+  document.getElementById("btn-close-modal").addEventListener("click", closeFullTextModal);
+  document.getElementById("btn-close-modal-x").addEventListener("click", closeFullTextModal);
+  document.getElementById("fulltext-modal").addEventListener("click", (e) => {
+    if (e.target.id === "fulltext-modal") closeFullTextModal();
+  });
+  document.getElementById("btn-modal-vote").addEventListener("click", () => {
+    if (modalTargetAns) castNovaVote(modalTargetAns);
+    closeFullTextModal();
+  });
+  document.getElementById("btn-modal-ogiri").addEventListener("click", () => {
+    if (modalTargetAns) castOgiriVote(modalTargetAns);
+    closeFullTextModal();
+  });
 
   document.getElementById("btn-open-setup").addEventListener("click", () => {
     document.getElementById("setup-box").classList.remove("hidden");
