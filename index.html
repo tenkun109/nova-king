@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>NOVA KING</title>
+<title>○○ KING</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap" rel="stylesheet">
@@ -81,11 +81,11 @@
   h2, h3 { text-align: center; margin-bottom: 16px; }
 
   .title-logo {
-    font-family: 'Great Vibes', cursive;
-    font-size: clamp(3.6rem, 7.5vw, 5.5rem);
+    font-family: 'Great Vibes', "Hiragino Kaku Gothic ProN", "Meiryo", cursive, sans-serif;
+    font-size: clamp(3.2rem, 7vw, 5.2rem);
     font-weight: 400;
     letter-spacing: 0.04em;
-    line-height: 1.1;
+    line-height: 1.15;
     text-align: center;
     background: linear-gradient(180deg, #fff6a8 0%, #ffe600 45%, #d49b00 100%);
     -webkit-background-clip: text;
@@ -93,6 +93,7 @@
     filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.8));
     margin-bottom: 10px;
     user-select: none;
+    word-break: break-word;
   }
 
   label { display: block; font-weight: bold; margin: 14px 0 6px; font-size: 0.95rem; color: #ffd93d; }
@@ -129,6 +130,25 @@
   .btn-red { background: #dc2626; color: #fff; box-shadow: 0 4px 0 #7f1d1d; }
   .btn-green { background: #16a34a; color: #fff; box-shadow: 0 4px 0 #14532d; }
   .btn-sm { padding: 8px 16px; font-size: 0.9rem; }
+
+  .theme-config-box {
+    background: #141830;
+    border: 2px solid #ffe600;
+    border-radius: 14px;
+    padding: 18px;
+    margin-bottom: 20px;
+  }
+  .theme-preview-pill {
+    display: inline-block;
+    margin-top: 8px;
+    background: #0b0d1c;
+    border: 1px solid #ffd93d;
+    color: #ffe600;
+    padding: 4px 14px;
+    border-radius: 999px;
+    font-size: 0.9rem;
+    font-weight: bold;
+  }
 
   .question-card {
     background: #1d213d;
@@ -345,7 +365,6 @@
     color: #fff;
   }
 
-  /* 全プレイヤー用 準備完了エリア */
   .player-ready-area {
     margin-top: 22px;
     display: flex;
@@ -475,7 +494,7 @@
 </head>
 <body>
 
-<div id="version-badge" class="version-tag">v1.8</div>
+<div id="version-badge" class="version-tag">v1.9</div>
 
 <!-- 全文表示モーダル -->
 <div id="fulltext-modal" class="modal-backdrop hidden">
@@ -495,8 +514,8 @@
 
 <!-- 1. トップ画面 -->
 <div id="view-home" class="container">
-  <div class="title-logo">NOVA KING</div>
-  <p class="text-center help-text">事前フォームの回答をコピペして、全員のブラウザで投票＆開票できるパーティゲーム</p>
+  <div class="title-logo js-king-logo">○○ KING</div>
+  <p class="text-center help-text">事前フォームの回答をコピペして、全員のブラウザで投票＆開票できる「○○王」パーティゲーム</p>
 
   <div id="home-menu" class="mt-20 text-center" style="display:flex; gap:16px; justify-content:center; flex-wrap:wrap;">
     <button type="button" id="btn-open-setup" class="btn btn-primary">司会として部屋を作る</button>
@@ -506,7 +525,7 @@
   <!-- ルームID入力参加フォーム -->
   <div id="join-by-id-box" class="hidden mt-20">
     <label>ルームID（URLの ?room= の後ろの文字）</label>
-    <input type="text" id="input-room-id" placeholder="例: NOVA1">
+    <input type="text" id="input-room-id" placeholder="例: AB12C">
     <div class="text-center mt-20">
       <button type="button" id="btn-go-room" class="btn btn-blue">部屋に入る</button>
     </div>
@@ -514,8 +533,17 @@
 
   <!-- 司会用セットアップ画面 -->
   <div id="setup-box" class="hidden mt-20">
-    <h2>質問と回答データの登録</h2>
-    <p class="help-text">Googleフォーム（スプレッドシート）から「名前」と「回答」の2列をコピーしてそのまま貼り付けられます（10,000文字の超長文・改行も完全対応）。<br>※一番上の行が自動的に正解（ノヴァ本人）になります。</p>
+    <h2>○○王のテーマと質問データの登録</h2>
+
+    <div class="theme-config-box">
+      <label style="margin-top:0;">① 誰をテーマにした「○○ KING」にしますか？（主役の名前）</label>
+      <input type="text" id="input-king-subject" placeholder="例: NOVA / 洋ちゃん / 田中" value="NOVA">
+      <div class="text-center">
+        <span class="theme-preview-pill">タイトル表示：<strong id="king-title-preview">NOVA KING</strong></span>
+      </div>
+    </div>
+
+    <p class="help-text">② Googleフォーム（スプレッドシート）から「名前」と「回答」の2列をコピーしてそのまま貼り付けられます（10,000文字の超長文・改行も完全対応）。<br>※一番上の行が自動的に正解（<span class="js-subject-name">NOVA</span>本人）になります。</p>
 
     <div id="questions-editor" class="mt-12"></div>
 
@@ -532,7 +560,7 @@
 
 <!-- 2. 入室プロフィール設定画面 -->
 <div id="view-join" class="container hidden">
-  <div class="title-logo">NOVA KING</div>
+  <div class="title-logo js-king-logo">○○ KING</div>
   <h2 class="mt-12">プレイヤー設定</h2>
   <p class="text-center help-text">「騙しポイント」を正しく加算するため、事前フォームに回答した自分の名前を選択してください。</p>
 
@@ -560,7 +588,7 @@
 
 <!-- 3. 待機ロビー画面 -->
 <div id="view-lobby" class="container hidden">
-  <div class="title-logo">NOVA KING</div>
+  <div class="title-logo js-king-logo">○○ KING</div>
   <h2 class="mt-12">待機ロビー（参加者募集中）</h2>
 
   <div style="background:#0f1224; padding:16px; border-radius:12px; margin:16px 0; text-align:center;">
@@ -593,7 +621,7 @@
       <div class="q-badge" id="grid-q-badge">第1問</div>
       <div class="topic-text" id="grid-q-text">スイカって何いろ？</div>
       <div id="instruction-banner" style="margin-top:10px; display:inline-block; background:#111; color:#fff; padding:6px 18px; border-radius:8px; font-weight:bold; font-size:0.95rem;">
-        どれがノヴァ本人の回答かタップして投票しよう！
+        どれが本人の回答かタップして投票しよう！
       </div>
     </div>
 
@@ -631,7 +659,7 @@
 <!-- 5. 最終結果画面 -->
 <div id="view-result" class="sunburst-bg center-screen hidden">
   <div class="container" style="max-width:760px;">
-    <div class="title-logo">NOVA KING</div>
+    <div class="title-logo js-king-logo">○○ KING</div>
     <h2>最終結果発表</h2>
     <div id="winner-announce" class="text-center mt-20" style="font-size:1.6rem; font-weight:900; color:#ffe600;"></div>
     <table class="score-table mt-20">
@@ -685,6 +713,26 @@
 
   function normalizeName(str) {
     return String(str || "").replace(/[\s\u3000]+/g, "").trim();
+  }
+
+  function getKingSubject() {
+    return (roomData && roomData.kingSubject) ? roomData.kingSubject : "NOVA";
+  }
+
+  function getKingTitle() {
+    return `${getKingSubject()} KING`;
+  }
+
+  function applyKingBranding(subjectName) {
+    const clean = (subjectName || "").trim() || "○○";
+    const fullTitle = `${clean} KING`;
+    document.title = fullTitle;
+    document.querySelectorAll(".js-king-logo").forEach(el => {
+      el.textContent = fullTitle;
+    });
+    document.querySelectorAll(".js-subject-name").forEach(el => {
+      el.textContent = clean;
+    });
   }
 
   function parseSpreadsheetPaste(raw) {
@@ -759,7 +807,6 @@
     modalTargetAns = null;
   }
 
-  // 本命票を選択（選択を変更したら「準備完了」は一度リセット）
   function castNovaVote(ans) {
     if (!roomData || roomData.phase !== "voting") return;
     const qIdx = roomData.currentQIndex || 0;
@@ -774,7 +821,6 @@
     db.ref().update(updates);
   }
 
-  // 大喜利票（面白いボタン）の複数トグル（ON/OFF）
   function toggleOgiriVote(ans) {
     if (!roomData || roomData.phase !== "voting") return;
     const qIdx = roomData.currentQIndex || 0;
@@ -784,7 +830,6 @@
     db.ref(`rooms/${currentRoomId}/ogiriVotes/${qIdx}/${myPlayerId}/${ans.id}`).set(nextVal);
   }
 
-  // 準備完了ボタンのトグル
   function togglePlayerReady() {
     if (!roomData || roomData.phase !== "voting") return;
     const qIdx = roomData.currentQIndex || 0;
@@ -817,6 +862,7 @@
 
   function addQuestionBlock(qText = "", rawAnswers = "") {
     qBlockCounter++;
+    const subj = (document.getElementById("input-king-subject").value || "").trim() || "NOVA";
     const wrap = document.getElementById("questions-editor");
     const div = document.createElement("div");
     div.className = "question-card";
@@ -828,7 +874,7 @@
       <label>質問（お題）</label>
       <input type="text" class="q-title-input" placeholder="例: スイカって何いろ？">
       <label>回答リスト（スプレッドシートの「名前」と「回答」の2列をコピペ / 1行目が正解）</label>
-      <textarea class="q-answers-input" placeholder="ノヴァ\tみどりと黒\n洋ちゃん\tあか\n藤やん\tきいろ\nみすたさん\tあか\nオンちゃん\t黄色\nやすだくん\tあか"></textarea>
+      <textarea class="q-answers-input" placeholder="${escapeHtml(subj)}\tみどりと黒\n洋ちゃん\tあか\n藤やん\tきいろ\nみすたさん\tあか\nオンちゃん\t黄色\nやすだくん\tあか"></textarea>
     `;
     div.querySelector(".q-title-input").value = qText;
     div.querySelector(".q-answers-input").value = rawAnswers;
@@ -837,20 +883,24 @@
   }
 
   function loadSampleData() {
+    const subj = (document.getElementById("input-king-subject").value || "").trim() || "NOVA";
     document.getElementById("questions-editor").innerHTML = "";
     qBlockCounter = 0;
     addQuestionBlock(
       "スイカって何いろ？",
-      "ノヴァ\tみどりと黒\n洋ちゃん\tあか\n藤やん\tきいろ\nみすたさん\tあか\nオンちゃん\t黄色\nやすだくん\tあか"
+      `${subj}\tみどりと黒\n洋ちゃん\tあか\n藤やん\tきいろ\nみすたさん\tあか\nオンちゃん\t黄色\nやすだくん\tあか`
     );
     addQuestionBlock(
       "無人島に1つだけ持っていくなら何？",
-      "ノヴァ\tWi-Fiルーター（電源はないので、とりあえず砂浜に刺してオブジェとして拝み続ける予定）\n洋ちゃん\tテントと鍋セット\n藤やん\t大量の赤福\nみすたさん\tサバイバルナイフ\nオンちゃん\t着ぐるみ予備\nやすだくん\t牛乳10リットル"
+      `${subj}\tWi-Fiルーター（電源はないので、とりあえず砂浜に刺してオブジェとして拝み続ける予定）\n洋ちゃん\tテントと鍋セット\n藤やん\t大量の赤福\nみすたさん\tサバイバルナイフ\nオンちゃん\t着ぐるみ予備\nやすだくん\t牛乳10リットル`
     );
   }
 
   async function createRoom() {
     if (!db) return alert("Firebaseの読み込みに失敗しました。ネット接続を確認して再読み込みしてください。");
+    const kingSubject = document.getElementById("input-king-subject").value.trim();
+    if (!kingSubject) return alert("主役の名前（○○ KING の ○○ 部分）を入力してください");
+
     const cards = document.querySelectorAll(".question-card");
     if (cards.length === 0) return alert("質問を1つ以上追加してください");
 
@@ -883,6 +933,7 @@
       await db.ref("rooms/" + roomId).set({
         createdAt: Date.now(),
         hostId: myPlayerId,
+        kingSubject: kingSubject,
         phase: "lobby",
         currentQIndex: 0,
         questions: questions,
@@ -918,6 +969,8 @@
     }
 
     const data = snap.val();
+    applyKingBranding(data.kingSubject || "NOVA");
+
     const authorSet = new Set();
     (data.questions || []).forEach(q => {
       (q.answers || []).forEach(a => {
@@ -982,6 +1035,9 @@
   }
 
   function renderApp() {
+    const subj = getKingSubject();
+    applyKingBranding(subj);
+
     const phase = roomData.phase;
     const players = roomData.players || {};
     const playerList = Object.entries(players);
@@ -1056,13 +1112,13 @@
 
     const instBanner = document.getElementById("instruction-banner");
     if (phase === "voting") {
-      instBanner.textContent = "ノヴァ本人の回答をタップで選択！（右下の「面白い」は複数押しOK）";
+      instBanner.textContent = `${subj}本人の回答をタップで選択！（右下の「面白い」は複数押しOK）`;
       instBanner.style.background = "#111";
     } else if (phase === "votes_revealed") {
       instBanner.textContent = "投票オープン！みんなの予想はこうなりました！";
       instBanner.style.background = "#2563eb";
     } else if (phase === "answer_revealed") {
-      instBanner.textContent = "正解発表！赤色のパネルがノヴァ本人の回答です！";
+      instBanner.textContent = `正解発表！赤色のパネルが${subj}本人の回答です！`;
       instBanner.style.background = "#dc2626";
     }
 
@@ -1070,7 +1126,6 @@
     const myOgiriMap = (qOgiri[myPlayerId] && typeof qOgiri[myPlayerId] === "object") ? qOgiri[myPlayerId] : {};
     const isMyReady = Boolean(qReady[myPlayerId]);
 
-    // 全プレイヤー用の「準備完了ボタン」エリアの表示更新
     const readyArea = document.getElementById("player-ready-area");
     const readyBtn = document.getElementById("btn-player-ready");
     const readyHint = document.getElementById("player-ready-hint");
@@ -1088,7 +1143,7 @@
         readyBtn.className = "btn btn-primary";
         readyHint.textContent = myVote
           ? "選択OK！下のボタンを押すと「準備完了」になります"
-          : "まずノヴァ本人の回答を1つ選択してください";
+          : `まず${subj}本人の回答を1つ選択してください`;
         readyHint.style.color = "#ffd93d";
       }
     } else {
@@ -1106,7 +1161,6 @@
         .filter(([pid, targetAnsId]) => targetAnsId === ans.id && players[pid])
         .map(([pid]) => players[pid]);
 
-      // 複数対応の大喜利票カウント
       let ogiriCount = 0;
       Object.values(qOgiri).forEach(userOgiri => {
         if (userOgiri && typeof userOgiri === "object" && userOgiri[ans.id]) {
@@ -1262,7 +1316,7 @@
     })).sort((a, b) => b.total - a.total);
 
     if (sorted.length > 0) {
-      document.getElementById("winner-announce").textContent = `優勝（NOVA KING）：${sorted[0].name}（${sorted[0].total} pt）`;
+      document.getElementById("winner-announce").textContent = `優勝（${getKingTitle()}）：${sorted[0].name}（${sorted[0].total} pt）`;
     }
     renderScoreboard("final-scoreboard-body");
   }
@@ -1274,6 +1328,14 @@
     const initial = (player.name || "?").slice(0, 1);
     return `<div class="voter-avatar" style="width:${size}px;height:${size}px;">${escapeHtml(initial)}</div>`;
   }
+
+  document.getElementById("input-king-subject").addEventListener("input", (e) => {
+    const val = e.target.value.trim() || "○○";
+    document.getElementById("king-title-preview").textContent = `${val} KING`;
+    document.querySelectorAll(".js-subject-name").forEach(el => {
+      el.textContent = val;
+    });
+  });
 
   document.getElementById("btn-close-modal").addEventListener("click", closeFullTextModal);
   document.getElementById("btn-close-modal-x").addEventListener("click", closeFullTextModal);
