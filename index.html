@@ -231,6 +231,8 @@
     user-select: none;
   }
   .answer-box:hover { transform: translateY(-2px); }
+  .answer-box.host-view { cursor: default; }
+  .answer-box.host-view:hover { transform: none; }
   .answer-box.selected-nova {
     border-color: #ffe600;
     box-shadow: 0 0 0 3px #111, 0 0 18px #ffe600;
@@ -494,7 +496,7 @@
 </head>
 <body>
 
-<div id="version-badge" class="version-tag">v1.9</div>
+<div id="version-badge" class="version-tag">v2.1</div>
 
 <!-- 全文表示モーダル -->
 <div id="fulltext-modal" class="modal-backdrop hidden">
@@ -570,8 +572,8 @@
   </select>
 
   <div id="custom-name-wrap" class="hidden">
-    <label>自由入力の表示名（事前回答なし・観戦参加用）</label>
-    <input type="text" id="player-name-custom" placeholder="例: 観戦マン">
+    <label>自由入力の表示名（事前回答なし・観戦・主催者用）</label>
+    <input type="text" id="player-name-custom" placeholder="例: 司会者">
   </div>
 
   <label>アイコン画像（任意・未選択なら名前の頭文字アイコンになります）</label>
@@ -627,7 +629,7 @@
 
     <div id="answers-grid" class="answers-grid"></div>
 
-    <!-- 全プレイヤー用：準備完了ボタンエリア -->
+    <!-- 全プレイヤー用：準備完了ボタンエリア（主催者以外に表示） -->
     <div id="player-ready-area" class="player-ready-area hidden">
       <div id="player-ready-hint" style="font-size:0.9rem; color:#ffd93d; font-weight:bold;">
         本命の回答を1つ選び（＋面白い票は複数OK）、下の「準備完了」を押してください
@@ -793,7 +795,11 @@
     const btnVote = document.getElementById("btn-modal-vote");
     const btnOgiri = document.getElementById("btn-modal-ogiri");
     if (roomData && roomData.phase === "voting") {
-      btnVote.classList.remove("hidden");
+      if (isHost) {
+        btnVote.classList.add("hidden");
+      } else {
+        btnVote.classList.remove("hidden");
+      }
       btnOgiri.classList.remove("hidden");
     } else {
       btnVote.classList.add("hidden");
@@ -807,14 +813,20 @@
     modalTargetAns = null;
   }
 
+  function isOwnAnswer(ans) {
+    if (!roomData || !roomData.players || !roomData.players[myPlayerId]) return false;
+    const myName = roomData.players[myPlayerId].name || "";
+    return Boolean(myName && ans.author && normalizeName(myName) === normalizeName(ans.author));
+  }
+
   function castNovaVote(ans) {
     if (!roomData || roomData.phase !== "voting") return;
-    const qIdx = roomData.currentQIndex || 0;
-    const myName = (roomData.players[myPlayerId] && roomData.players[myPlayerId].name) || "";
-    if (myName && ans.author && normalizeName(myName) === normalizeName(ans.author)) {
+    if (isHost) return; // 主催者は本命票を投票不可
+    if (isOwnAnswer(ans)) {
       alert("自分の回答には投票できません！");
       return;
     }
+    const qIdx = roomData.currentQIndex || 0;
     const updates = {};
     updates[`rooms/${currentRoomId}/votes/${qIdx}/${myPlayerId}`] = ans.id;
     updates[`rooms/${currentRoomId}/ready/${qIdx}/${myPlayerId}`] = null;
@@ -823,6 +835,10 @@
 
   function toggleOgiriVote(ans) {
     if (!roomData || roomData.phase !== "voting") return;
+    if (isOwnAnswer(ans)) {
+      alert("自分の回答には「面白い」を押せません！");
+      return;
+    }
     const qIdx = roomData.currentQIndex || 0;
     const qOgiri = (roomData.ogiriVotes && roomData.ogiriVotes[qIdx]) || {};
     const myOgiriMap = (qOgiri[myPlayerId] && typeof qOgiri[myPlayerId] === "object") ? qOgiri[myPlayerId] : {};
@@ -831,7 +847,7 @@
   }
 
   function togglePlayerReady() {
-    if (!roomData || roomData.phase !== "voting") return;
+    if (!roomData || roomData.phase !== "voting" || isHost) return;
     const qIdx = roomData.currentQIndex || 0;
     const qVotes = (roomData.votes && roomData.votes[qIdx]) || {};
     const qReady = (roomData.ready && roomData.ready[qIdx]) || {};
@@ -992,7 +1008,7 @@
       const selectedAttr = (!isTaken && savedName === author) ? "selected" : "";
       optionsHtml += `<option value="${escapeHtml(author)}" ${isTaken ? "disabled" : ""} ${selectedAttr}>${escapeHtml(author)}${isTaken ? "（入室済み）" : ""}</option>`;
     });
-    optionsHtml += `<option value="__CUSTOM__">＋ リストにない名前で参加する（観戦など）</option>`;
+    optionsHtml += `<option value="__CUSTOM__">＋ リストにない名前で参加する（司会・観戦など）</option>`;
     selectEl.innerHTML = optionsHtml;
 
     selectEl.addEventListener("change", () => {
@@ -1041,6 +1057,7 @@
     const phase = roomData.phase;
     const players = roomData.players || {};
     const playerList = Object.entries(players);
+    const nonHostPlayers = playerList.filter(([pid]) => pid !== roomData.hostId);
 
     if (phase === "lobby") {
       switchView("view-lobby");
@@ -1079,10 +1096,12 @@
     const qOgiri = (roomData.ogiriVotes && roomData.ogiriVotes[qIdx]) || {};
     const qReady = (roomData.ready && roomData.ready[qIdx]) || {};
 
+    const readyCount = nonHostPlayers.filter(([pid]) => Boolean(qReady[pid])).length;
+    const voterTotal = nonHostPlayers.length;
+
     if (isHost) {
       document.getElementById("host-control-bar").classList.remove("hidden");
-      const readyCount = Object.keys(qReady).length;
-      document.getElementById("host-vote-status").textContent = `準備完了: ${readyCount} / ${playerList.length}人`;
+      document.getElementById("host-vote-status").textContent = `準備完了: ${readyCount} / ${voterTotal}人`;
 
       ["btn-to-grid", "btn-reveal-votes", "btn-reveal-answer", "btn-next-question", "btn-finish-game"].forEach(id => {
         document.getElementById(id).classList.add("hidden");
@@ -1112,8 +1131,13 @@
 
     const instBanner = document.getElementById("instruction-banner");
     if (phase === "voting") {
-      instBanner.textContent = `${subj}本人の回答をタップで選択！（右下の「面白い」は複数押しOK）`;
-      instBanner.style.background = "#111";
+      if (isHost) {
+        instBanner.textContent = "あなたは主催者です！（右下の「面白い」ボタンのみ押せます）";
+        instBanner.style.background = "#4b5563";
+      } else {
+        instBanner.textContent = `${subj}本人の回答をタップで選択！（右下の「面白い」は複数押しOK）`;
+        instBanner.style.background = "#111";
+      }
     } else if (phase === "votes_revealed") {
       instBanner.textContent = "投票オープン！みんなの予想はこうなりました！";
       instBanner.style.background = "#2563eb";
@@ -1129,17 +1153,16 @@
     const readyArea = document.getElementById("player-ready-area");
     const readyBtn = document.getElementById("btn-player-ready");
     const readyHint = document.getElementById("player-ready-hint");
-    const readyCountAll = Object.keys(qReady).length;
 
-    if (phase === "voting") {
+    if (phase === "voting" && !isHost) {
       readyArea.classList.remove("hidden");
       if (isMyReady) {
-        readyBtn.textContent = `準備完了済み（${readyCountAll} / ${playerList.length}人）`;
+        readyBtn.textContent = `準備完了済み（${readyCount} / ${voterTotal}人）`;
         readyBtn.className = "btn btn-green";
         readyHint.textContent = "他のプレイヤーを待っています（押し直すと解除できます）";
         readyHint.style.color = "#86efac";
       } else {
-        readyBtn.textContent = `準備完了にする（現在 ${readyCountAll} / ${playerList.length}人）`;
+        readyBtn.textContent = `準備完了にする（現在 ${readyCount} / ${voterTotal}人）`;
         readyBtn.className = "btn btn-primary";
         readyHint.textContent = myVote
           ? "選択OK！下のボタンを押すと「準備完了」になります"
@@ -1153,12 +1176,12 @@
     const gridEl = document.getElementById("answers-grid");
     gridEl.innerHTML = "";
     qObj.answers.forEach((ans) => {
-      const isSelected = (myVote === ans.id);
+      const isSelected = (!isHost && myVote === ans.id);
       const isCorrectShown = (phase === "answer_revealed" && ans.isNova);
       const isOgiriSelected = Boolean(myOgiriMap[ans.id]);
 
       const votersForThis = Object.entries(qVotes)
-        .filter(([pid, targetAnsId]) => targetAnsId === ans.id && players[pid])
+        .filter(([pid, targetAnsId]) => pid !== roomData.hostId && targetAnsId === ans.id && players[pid])
         .map(([pid]) => players[pid]);
 
       let ogiriCount = 0;
@@ -1191,7 +1214,7 @@
       const lenClass = isVeryLong ? "len-long" : (textLen > 28 ? "len-medium" : "");
 
       const box = document.createElement("div");
-      box.className = `answer-box ${isSelected ? "selected-nova" : ""} ${isCorrectShown ? "is-correct" : ""}`;
+      box.className = `answer-box ${isHost ? "host-view" : ""} ${isSelected ? "selected-nova" : ""} ${isCorrectShown ? "is-correct" : ""}`;
       box.innerHTML = `
         ${votersHtml}
         <div class="answer-main ${lenClass}">${escapeHtml(previewText)}</div>
@@ -1247,6 +1270,7 @@
     });
 
     Object.entries(qVotes).forEach(([voterPid, votedAnsId]) => {
+      if (voterPid === roomData.hostId) return;
       if (!currentScores[voterPid]) currentScores[voterPid] = { total: 0, correct: 0, trick: 0, ogiri: 0 };
       if (correctAns && votedAnsId === correctAns.id) {
         currentScores[voterPid].correct += 2;
@@ -1262,12 +1286,15 @@
       }
     });
 
-    Object.values(qOgiri).forEach((userOgiri) => {
+    Object.entries(qOgiri).forEach(([voterPid, userOgiri]) => {
       if (userOgiri && typeof userOgiri === "object") {
+        const voterName = (players[voterPid] && players[voterPid].name) || "";
         Object.keys(userOgiri).forEach(ansId => {
           if (userOgiri[ansId]) {
             const pickedAns = qObj.answers.find(a => a.id === ansId);
             const normAuthor = pickedAns ? normalizeName(pickedAns.author) : "";
+            // 集計側でも自分自身への面白い票は無効化
+            if (normAuthor && voterName && normAuthor === normalizeName(voterName)) return;
             if (normAuthor && nameToPid[normAuthor]) {
               const authorPid = nameToPid[normAuthor];
               currentScores[authorPid].ogiri += 1;
