@@ -231,8 +231,8 @@
     user-select: none;
   }
   .answer-box:hover { transform: translateY(-2px); }
-  .answer-box.host-view { cursor: default; }
-  .answer-box.host-view:hover { transform: none; }
+  .answer-box.no-primary-vote { cursor: default; }
+  .answer-box.no-primary-vote:hover { transform: none; }
   .answer-box.selected-nova {
     border-color: #ffe600;
     box-shadow: 0 0 0 3px #111, 0 0 18px #ffe600;
@@ -496,7 +496,7 @@
 </head>
 <body>
 
-<div id="version-badge" class="version-tag">v2.1</div>
+<div id="version-badge" class="version-tag">v2.2</div>
 
 <!-- 全文表示モーダル -->
 <div id="fulltext-modal" class="modal-backdrop hidden">
@@ -629,7 +629,7 @@
 
     <div id="answers-grid" class="answers-grid"></div>
 
-    <!-- 全プレイヤー用：準備完了ボタンエリア（主催者以外に表示） -->
+    <!-- 全プレイヤー用：準備完了ボタンエリア（主催者・主役本人以外に表示） -->
     <div id="player-ready-area" class="player-ready-area hidden">
       <div id="player-ready-hint" style="font-size:0.9rem; color:#ffd93d; font-weight:bold;">
         本命の回答を1つ選び（＋面白い票は複数OK）、下の「準備完了」を押してください
@@ -737,6 +737,35 @@
     });
   }
 
+  // 指定したプレイヤーIDが「○○王の主役本人」かどうかを判定
+  function isSubjectPlayer(pid, playerObj) {
+    if (!roomData || !playerObj || !playerObj.name) return false;
+    const normPlayerName = normalizeName(playerObj.name);
+    if (!normPlayerName) return false;
+
+    // 1. テーマの主役名（kingSubject）と一致するか
+    if (roomData.kingSubject && normalizeName(roomData.kingSubject) === normPlayerName) {
+      return true;
+    }
+
+    // 2. いずれかの問題の正解回答者（isNova: true）の名前と一致するか
+    const questions = roomData.questions || [];
+    for (let i = 0; i < questions.length; i++) {
+      const correctAns = (questions[i].answers || []).find(a => a.isNova);
+      if (correctAns && correctAns.author && normalizeName(correctAns.author) === normPlayerName) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  // 本命票の投票対象外（主催者 または 主役本人）かどうか
+  function isNonPrimaryVoter(pid, playerObj) {
+    if (!roomData) return false;
+    if (pid === roomData.hostId) return true;
+    return isSubjectPlayer(pid, playerObj);
+  }
+
   function parseSpreadsheetPaste(raw) {
     const rows = [];
     let currentRow = [];
@@ -794,8 +823,11 @@
 
     const btnVote = document.getElementById("btn-modal-vote");
     const btnOgiri = document.getElementById("btn-modal-ogiri");
+    const myPlayerObj = roomData && roomData.players && roomData.players[myPlayerId];
+    const cannotPrimaryVote = isHost || isSubjectPlayer(myPlayerId, myPlayerObj);
+
     if (roomData && roomData.phase === "voting") {
-      if (isHost) {
+      if (cannotPrimaryVote) {
         btnVote.classList.add("hidden");
       } else {
         btnVote.classList.remove("hidden");
@@ -821,7 +853,8 @@
 
   function castNovaVote(ans) {
     if (!roomData || roomData.phase !== "voting") return;
-    if (isHost) return; // 主催者は本命票を投票不可
+    const myPlayerObj = roomData.players && roomData.players[myPlayerId];
+    if (isHost || isSubjectPlayer(myPlayerId, myPlayerObj)) return; // 主催者＆主役本人は本命票を投票不可
     if (isOwnAnswer(ans)) {
       alert("自分の回答には投票できません！");
       return;
@@ -847,7 +880,10 @@
   }
 
   function togglePlayerReady() {
-    if (!roomData || roomData.phase !== "voting" || isHost) return;
+    if (!roomData || roomData.phase !== "voting") return;
+    const myPlayerObj = roomData.players && roomData.players[myPlayerId];
+    if (isHost || isSubjectPlayer(myPlayerId, myPlayerObj)) return;
+
     const qIdx = roomData.currentQIndex || 0;
     const qVotes = (roomData.votes && roomData.votes[qIdx]) || {};
     const qReady = (roomData.ready && roomData.ready[qIdx]) || {};
@@ -1057,7 +1093,12 @@
     const phase = roomData.phase;
     const players = roomData.players || {};
     const playerList = Object.entries(players);
-    const nonHostPlayers = playerList.filter(([pid]) => pid !== roomData.hostId);
+    // 主催者および主役本人を除いた本命投票対象プレイヤー一覧
+    const activeVoters = playerList.filter(([pid, p]) => !isNonPrimaryVoter(pid, p));
+
+    const myPlayerObj = players[myPlayerId];
+    const amISubject = isSubjectPlayer(myPlayerId, myPlayerObj);
+    const cannotPrimaryVote = isHost || amISubject;
 
     if (phase === "lobby") {
       switchView("view-lobby");
@@ -1065,12 +1106,18 @@
       document.getElementById("lobby-count").textContent = playerList.length;
       document.getElementById("total-q-count").textContent = (roomData.questions || []).length;
 
-      document.getElementById("lobby-players").innerHTML = playerList.map(([pid, p]) => `
-        <div class="player-pill">
-          ${renderAvatarHtml(p, 32)}
-          <span>${escapeHtml(p.name)} ${pid === roomData.hostId ? "(HOST)" : ""}</span>
-        </div>
-      `).join("");
+      document.getElementById("lobby-players").innerHTML = playerList.map(([pid, p]) => {
+        const badges = [];
+        if (pid === roomData.hostId) badges.push("HOST");
+        if (isSubjectPlayer(pid, p)) badges.push("主役");
+        const badgeStr = badges.length > 0 ? ` (${badges.join("・")})` : "";
+        return `
+          <div class="player-pill">
+            ${renderAvatarHtml(p, 32)}
+            <span>${escapeHtml(p.name)}${badgeStr}</span>
+          </div>
+        `;
+      }).join("");
 
       if (isHost) {
         document.getElementById("lobby-host-controls").classList.remove("hidden");
@@ -1096,8 +1143,9 @@
     const qOgiri = (roomData.ogiriVotes && roomData.ogiriVotes[qIdx]) || {};
     const qReady = (roomData.ready && roomData.ready[qIdx]) || {};
 
-    const readyCount = nonHostPlayers.filter(([pid]) => Boolean(qReady[pid])).length;
-    const voterTotal = nonHostPlayers.length;
+    // 主催者＆主役本人を除いた投票対象プレイヤーの準備完了人数をカウント
+    const readyCount = activeVoters.filter(([pid]) => Boolean(qReady[pid])).length;
+    const voterTotal = activeVoters.length;
 
     if (isHost) {
       document.getElementById("host-control-bar").classList.remove("hidden");
@@ -1134,6 +1182,9 @@
       if (isHost) {
         instBanner.textContent = "あなたは主催者です！（右下の「面白い」ボタンのみ押せます）";
         instBanner.style.background = "#4b5563";
+      } else if (amISubject) {
+        instBanner.textContent = `あなたは今回の主役（${subj}本人）です！（右下の「面白い」ボタンのみ押せます）`;
+        instBanner.style.background = "#4b5563";
       } else {
         instBanner.textContent = `${subj}本人の回答をタップで選択！（右下の「面白い」は複数押しOK）`;
         instBanner.style.background = "#111";
@@ -1154,7 +1205,8 @@
     const readyBtn = document.getElementById("btn-player-ready");
     const readyHint = document.getElementById("player-ready-hint");
 
-    if (phase === "voting" && !isHost) {
+    // 主催者・主役本人以外の投票プレイヤーにのみ「準備完了」ボタンを表示
+    if (phase === "voting" && !cannotPrimaryVote) {
       readyArea.classList.remove("hidden");
       if (isMyReady) {
         readyBtn.textContent = `準備完了済み（${readyCount} / ${voterTotal}人）`;
@@ -1176,12 +1228,12 @@
     const gridEl = document.getElementById("answers-grid");
     gridEl.innerHTML = "";
     qObj.answers.forEach((ans) => {
-      const isSelected = (!isHost && myVote === ans.id);
+      const isSelected = (!cannotPrimaryVote && myVote === ans.id);
       const isCorrectShown = (phase === "answer_revealed" && ans.isNova);
       const isOgiriSelected = Boolean(myOgiriMap[ans.id]);
 
       const votersForThis = Object.entries(qVotes)
-        .filter(([pid, targetAnsId]) => pid !== roomData.hostId && targetAnsId === ans.id && players[pid])
+        .filter(([pid, targetAnsId]) => !isNonPrimaryVoter(pid, players[pid]) && targetAnsId === ans.id && players[pid])
         .map(([pid]) => players[pid]);
 
       let ogiriCount = 0;
@@ -1214,7 +1266,7 @@
       const lenClass = isVeryLong ? "len-long" : (textLen > 28 ? "len-medium" : "");
 
       const box = document.createElement("div");
-      box.className = `answer-box ${isHost ? "host-view" : ""} ${isSelected ? "selected-nova" : ""} ${isCorrectShown ? "is-correct" : ""}`;
+      box.className = `answer-box ${cannotPrimaryVote ? "no-primary-vote" : ""} ${isSelected ? "selected-nova" : ""} ${isCorrectShown ? "is-correct" : ""}`;
       box.innerHTML = `
         ${votersHtml}
         <div class="answer-main ${lenClass}">${escapeHtml(previewText)}</div>
@@ -1270,7 +1322,8 @@
     });
 
     Object.entries(qVotes).forEach(([voterPid, votedAnsId]) => {
-      if (voterPid === roomData.hostId) return;
+      // 主催者および主役本人の本命票は集計から除外
+      if (isNonPrimaryVoter(voterPid, players[voterPid])) return;
       if (!currentScores[voterPid]) currentScores[voterPid] = { total: 0, correct: 0, trick: 0, ogiri: 0 };
       if (correctAns && votedAnsId === correctAns.id) {
         currentScores[voterPid].correct += 2;
@@ -1293,7 +1346,6 @@
           if (userOgiri[ansId]) {
             const pickedAns = qObj.answers.find(a => a.id === ansId);
             const normAuthor = pickedAns ? normalizeName(pickedAns.author) : "";
-            // 集計側でも自分自身への面白い票は無効化
             if (normAuthor && voterName && normAuthor === normalizeName(voterName)) return;
             if (normAuthor && nameToPid[normAuthor]) {
               const authorPid = nameToPid[normAuthor];
