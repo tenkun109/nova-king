@@ -63,8 +63,9 @@
     padding: 20px 16px 110px;
   }
   .sunburst-bg.center-screen {
-    justify-content: center;
-    padding-bottom: 20px;
+    justify-content: flex-start;
+    padding-top: 28px;
+    padding-bottom: 110px;
   }
 
   .container {
@@ -297,7 +298,7 @@
     padding: 8px 10px;
     text-align: center;
     font-weight: bold;
-    font-size: 1rem;
+    font-size: 0.95rem;
     min-height: 38px;
     display: flex;
     align-items: center;
@@ -472,6 +473,133 @@
   .score-table th, .score-table td { padding: 10px; border-bottom: 1px solid #383e6e; text-align: left; }
   .score-table th { color: #ffe600; }
 
+  .podium-stage {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 14px;
+    margin: 28px auto 12px;
+    min-height: 330px;
+    padding: 20px 8px 0;
+    width: 100%;
+    max-width: 720px;
+  }
+  .podium-col {
+    flex: 1;
+    max-width: 220px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    opacity: 0;
+    transform: translateY(60px) scale(0.9);
+    pointer-events: none;
+    transition: opacity 0.45s ease, transform 0.55s cubic-bezier(0.18, 0.89, 0.32, 1.35);
+  }
+  .podium-col.revealed {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    pointer-events: auto;
+  }
+  .podium-player-info {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    margin-bottom: 12px;
+  }
+  .podium-crown {
+    font-size: 2rem;
+    margin-bottom: 4px;
+    animation: crownFloat 1.6s ease-in-out infinite;
+  }
+  .podium-avatar-wrap {
+    border-radius: 50%;
+    padding: 3px;
+    margin-bottom: 8px;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.6);
+  }
+  .podium-col.rank-1 .podium-avatar-wrap { background: linear-gradient(135deg, #fff59d, #f59e0b); }
+  .podium-col.rank-2 .podium-avatar-wrap { background: linear-gradient(135deg, #f3f4f6, #9ca3af); }
+  .podium-col.rank-3 .podium-avatar-wrap { background: linear-gradient(135deg, #fed7aa, #b45309); }
+
+  .podium-name {
+    font-size: 1.15rem;
+    font-weight: 900;
+    color: #fff;
+    word-break: break-word;
+    line-height: 1.25;
+  }
+  .podium-col.rank-1 .podium-name {
+    font-size: 1.35rem;
+    color: #ffe600;
+  }
+  .podium-pts {
+    font-size: 1rem;
+    font-weight: bold;
+    color: #ffd93d;
+    margin-top: 2px;
+  }
+  .podium-breakdown {
+    font-size: 0.72rem;
+    color: #cbd5e1;
+    margin-top: 2px;
+  }
+  .podium-block {
+    width: 100%;
+    border-radius: 14px 14px 4px 4px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    padding-top: 14px;
+    font-weight: 900;
+    box-shadow: inset 0 2px 0 rgba(255,255,255,0.45), 0 10px 24px rgba(0,0,0,0.5);
+  }
+  .podium-col.rank-1 .podium-block {
+    height: 185px;
+    background: linear-gradient(180deg, #ffd700 0%, #d97706 100%);
+    color: #111;
+  }
+  .podium-col.rank-2 .podium-block {
+    height: 138px;
+    background: linear-gradient(180deg, #e5e7eb 0%, #6b7280 100%);
+    color: #111;
+  }
+  .podium-col.rank-3 .podium-block {
+    height: 102px;
+    background: linear-gradient(180deg, #fdba74 0%, #9a3412 100%);
+    color: #fff;
+  }
+  .podium-rank-num {
+    font-size: 2.2rem;
+    line-height: 1;
+  }
+  .podium-rank-label {
+    font-size: 0.85rem;
+    margin-top: 4px;
+    opacity: 0.9;
+  }
+
+  .drumroll-banner {
+    text-align: center;
+    padding: 28px 16px;
+    font-size: 1.35rem;
+    font-weight: 900;
+    color: #ffe600;
+    letter-spacing: 0.06em;
+    animation: pulseText 1.2s ease-in-out infinite;
+  }
+
+  .confetti-piece {
+    position: fixed;
+    top: -16px;
+    width: 10px;
+    height: 16px;
+    z-index: 600;
+    pointer-events: none;
+    animation: confettiFall linear forwards;
+  }
+
   .hidden { display: none !important; }
   .text-center { text-align: center; }
   .mt-12 { margin-top: 12px; }
@@ -492,11 +620,23 @@
     50% { transform: scale(1.03); }
     100% { transform: scale(1); }
   }
+  @keyframes crownFloat {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-6px); }
+  }
+  @keyframes pulseText {
+    0%, 100% { opacity: 0.65; transform: scale(0.98); }
+    50% { opacity: 1; transform: scale(1.02); }
+  }
+  @keyframes confettiFall {
+    0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(105vh) rotate(720deg); opacity: 0.85; }
+  }
 </style>
 </head>
 <body>
 
-<div id="version-badge" class="version-tag">v2.2</div>
+<div id="version-badge" class="version-tag">v2.4</div>
 
 <!-- 全文表示モーダル -->
 <div id="fulltext-modal" class="modal-backdrop hidden">
@@ -545,7 +685,7 @@
       </div>
     </div>
 
-    <p class="help-text">② Googleフォーム（スプレッドシート）から「名前」と「回答」の2列をコピーしてそのまま貼り付けられます（10,000文字の超長文・改行も完全対応）。<br>※一番上の行が自動的に正解（<span class="js-subject-name">NOVA</span>本人）になります。</p>
+    <p class="help-text">② Googleフォーム（スプレッドシート）から「名前」と「回答」の2列をコピーしてそのまま貼り付けられます（10,000文字の超長文・改行も完全対応）。<br>※一番上の行が自動的に正解（<span class="js-subject-name">NOVA</span>本人）になります。<br>※同じ回答を書いた人がいる場合は自動で1パネルにまとまり、一致した全員に「完全一致ポイント（＋3pt）」が入ります。</p>
 
     <div id="questions-editor" class="mt-12"></div>
 
@@ -564,7 +704,7 @@
 <div id="view-join" class="container hidden">
   <div class="title-logo js-king-logo">○○ KING</div>
   <h2 class="mt-12">プレイヤー設定</h2>
-  <p class="text-center help-text">「騙しポイント」を正しく加算するため、事前フォームに回答した自分の名前を選択してください。</p>
+  <p class="text-center help-text">「騙しポイント」や「完全一致ポイント」を正しく加算するため、事前フォームに回答した自分の名前を選択してください。</p>
 
   <label>あなたの名前を選択（回答リストから選ぶ）</label>
   <select id="player-name-select">
@@ -637,7 +777,7 @@
       <button type="button" id="btn-player-ready" class="btn btn-primary">準備完了！</button>
     </div>
 
-    <div id="scoreboard-box" class="container hidden" style="max-width:720px; margin-top:28px;">
+    <div id="scoreboard-box" class="container hidden" style="max-width:760px; margin-top:28px;">
       <h3>現在のスコア</h3>
       <table class="score-table">
         <thead>
@@ -654,25 +794,66 @@
     <button type="button" id="btn-reveal-votes" class="btn btn-primary btn-sm hidden">開票する（投票アイコン表示）</button>
     <button type="button" id="btn-reveal-answer" class="btn btn-red btn-sm hidden">正解発表（箱を赤色にする）</button>
     <button type="button" id="btn-next-question" class="btn btn-green btn-sm hidden">次の問題へ</button>
-    <button type="button" id="btn-finish-game" class="btn btn-primary btn-sm hidden">最終結果発表</button>
+    <button type="button" id="btn-finish-game" class="btn btn-primary btn-sm hidden">最終結果発表へ</button>
   </div>
 </div>
 
-<!-- 5. 最終結果画面 -->
+<!-- 5. 最終結果画面（Kahoot風ステップ発表） -->
 <div id="view-result" class="sunburst-bg center-screen hidden">
-  <div class="container" style="max-width:760px;">
+  <div class="container" style="max-width:780px;">
     <div class="title-logo js-king-logo">○○ KING</div>
     <h2>最終結果発表</h2>
-    <div id="winner-announce" class="text-center mt-20" style="font-size:1.6rem; font-weight:900; color:#ffe600;"></div>
-    <table class="score-table mt-20">
-      <thead>
-        <tr><th>順位</th><th>プレイヤー</th><th>合計点</th><th>内訳</th></tr>
-      </thead>
-      <tbody id="final-scoreboard-body"></tbody>
-    </table>
-    <div class="text-center mt-20">
+
+    <div id="winner-announce" class="text-center mt-12 hidden" style="font-size:1.55rem; font-weight:900; color:#ffe600;"></div>
+
+    <div id="podium-drumroll" class="drumroll-banner">
+      結果集計完了！司会者の合図で3位から順に発表します…
+    </div>
+
+    <div id="podium-stage" class="podium-stage hidden">
+      <div id="podium-col-2" class="podium-col rank-2">
+        <div class="podium-player-info" id="podium-info-2"></div>
+        <div class="podium-block">
+          <div class="podium-rank-num">2</div>
+          <div class="podium-rank-label">2位</div>
+        </div>
+      </div>
+
+      <div id="podium-col-1" class="podium-col rank-1">
+        <div class="podium-player-info" id="podium-info-1"></div>
+        <div class="podium-block">
+          <div class="podium-rank-num">1</div>
+          <div class="podium-rank-label js-king-badge">KING</div>
+        </div>
+      </div>
+
+      <div id="podium-col-3" class="podium-col rank-3">
+        <div class="podium-player-info" id="podium-info-3"></div>
+        <div class="podium-block">
+          <div class="podium-rank-num">3</div>
+          <div class="podium-rank-label">3位</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="lower-ranks-wrap" class="hidden mt-20">
+      <h3 id="lower-ranks-title" style="color:#ffd93d; font-size:1.1rem;">4位以下の順位</h3>
+      <table class="score-table">
+        <thead>
+          <tr><th>順位</th><th>プレイヤー</th><th>合計点</th><th>内訳</th></tr>
+        </thead>
+        <tbody id="final-scoreboard-body"></tbody>
+      </table>
+    </div>
+
+    <div id="result-back-wrap" class="text-center mt-20 hidden">
       <button type="button" id="btn-back-top" class="btn btn-blue">トップに戻る</button>
     </div>
+  </div>
+
+  <div id="result-host-bar" class="host-bar hidden">
+    <span class="status-pill" id="result-step-status">結果発表: 待機中</span>
+    <button type="button" id="btn-result-next-step" class="btn btn-primary btn-sm">3位を発表する</button>
   </div>
 </div>
 
@@ -705,7 +886,8 @@
   let isHost = false;
   let roomData = null;
   let qBlockCounter = 0;
-  let modalTargetAns = null;
+  let modalTargetPanel = null;
+  let lastCelebratedStep = -1;
 
   function escapeHtml(str) {
     const div = document.createElement("div");
@@ -715,6 +897,10 @@
 
   function normalizeName(str) {
     return String(str || "").replace(/[\s\u3000]+/g, "").trim();
+  }
+
+  function normalizeAnswerKey(text) {
+    return String(text || "").replace(/\r\n/g, "\n").trim();
   }
 
   function getKingSubject() {
@@ -735,20 +921,20 @@
     document.querySelectorAll(".js-subject-name").forEach(el => {
       el.textContent = clean;
     });
+    document.querySelectorAll(".js-king-badge").forEach(el => {
+      el.textContent = fullTitle;
+    });
   }
 
-  // 指定したプレイヤーIDが「○○王の主役本人」かどうかを判定
   function isSubjectPlayer(pid, playerObj) {
     if (!roomData || !playerObj || !playerObj.name) return false;
     const normPlayerName = normalizeName(playerObj.name);
     if (!normPlayerName) return false;
 
-    // 1. テーマの主役名（kingSubject）と一致するか
     if (roomData.kingSubject && normalizeName(roomData.kingSubject) === normPlayerName) {
       return true;
     }
 
-    // 2. いずれかの問題の正解回答者（isNova: true）の名前と一致するか
     const questions = roomData.questions || [];
     for (let i = 0; i < questions.length; i++) {
       const correctAns = (questions[i].answers || []).find(a => a.isNova);
@@ -759,11 +945,42 @@
     return false;
   }
 
-  // 本命票の投票対象外（主催者 または 主役本人）かどうか
   function isNonPrimaryVoter(pid, playerObj) {
     if (!roomData) return false;
     if (pid === roomData.hostId) return true;
     return isSubjectPlayer(pid, playerObj);
+  }
+
+  // 1問分の回答リストから「完全一致の回答を1枚のパネルにまとめた配列」を生成
+  // シャッフル済みのanswers配列を走査し、同じ回答テキストは先頭出現位置で1パネルに集約する
+  function buildMergedPanels(answers) {
+    const list = Array.isArray(answers) ? answers : [];
+    const groupedMap = new Map();
+
+    list.forEach((ans) => {
+      const key = normalizeAnswerKey(ans.text);
+      if (!groupedMap.has(key)) {
+        groupedMap.set(key, {
+          id: ans.id,
+          ansIds: [ans.id],
+          text: ans.text || "",
+          authors: ans.author ? [ans.author] : [],
+          isNova: Boolean(ans.isNova),
+          isExactMatchGroup: false
+        });
+      } else {
+        const g = groupedMap.get(key);
+        g.ansIds.push(ans.id);
+        if (ans.author) g.authors.push(ans.author);
+        if (ans.isNova) g.isNova = true;
+      }
+    });
+
+    const panels = Array.from(groupedMap.values());
+    panels.forEach((p) => {
+      p.isExactMatchGroup = p.ansIds.length >= 2;
+    });
+    return panels;
   }
 
   function parseSpreadsheetPaste(raw) {
@@ -815,11 +1032,11 @@
     return rows.filter(r => r.some(c => c.trim() !== ""));
   }
 
-  function openFullTextModal(ans) {
-    modalTargetAns = ans;
-    const len = (ans.text || "").length;
+  function openFullTextModal(panel) {
+    modalTargetPanel = panel;
+    const len = (panel.text || "").length;
     document.getElementById("modal-char-count").textContent = `回答全文（${len.toLocaleString()}文字）`;
-    document.getElementById("modal-fulltext-body").textContent = ans.text || "";
+    document.getElementById("modal-fulltext-body").textContent = panel.text || "";
 
     const btnVote = document.getElementById("btn-modal-vote");
     const btnOgiri = document.getElementById("btn-modal-ogiri");
@@ -842,41 +1059,43 @@
 
   function closeFullTextModal() {
     document.getElementById("fulltext-modal").classList.add("hidden");
-    modalTargetAns = null;
+    modalTargetPanel = null;
   }
 
-  function isOwnAnswer(ans) {
+  function isOwnPanel(panel) {
     if (!roomData || !roomData.players || !roomData.players[myPlayerId]) return false;
     const myName = roomData.players[myPlayerId].name || "";
-    return Boolean(myName && ans.author && normalizeName(myName) === normalizeName(ans.author));
+    const normMy = normalizeName(myName);
+    if (!normMy) return false;
+    return (panel.authors || []).some(a => normalizeName(a) === normMy);
   }
 
-  function castNovaVote(ans) {
+  function castNovaVote(panel) {
     if (!roomData || roomData.phase !== "voting") return;
     const myPlayerObj = roomData.players && roomData.players[myPlayerId];
-    if (isHost || isSubjectPlayer(myPlayerId, myPlayerObj)) return; // 主催者＆主役本人は本命票を投票不可
-    if (isOwnAnswer(ans)) {
+    if (isHost || isSubjectPlayer(myPlayerId, myPlayerObj)) return;
+    if (isOwnPanel(panel)) {
       alert("自分の回答には投票できません！");
       return;
     }
     const qIdx = roomData.currentQIndex || 0;
     const updates = {};
-    updates[`rooms/${currentRoomId}/votes/${qIdx}/${myPlayerId}`] = ans.id;
+    updates[`rooms/${currentRoomId}/votes/${qIdx}/${myPlayerId}`] = panel.id;
     updates[`rooms/${currentRoomId}/ready/${qIdx}/${myPlayerId}`] = null;
     db.ref().update(updates);
   }
 
-  function toggleOgiriVote(ans) {
+  function toggleOgiriVote(panel) {
     if (!roomData || roomData.phase !== "voting") return;
-    if (isOwnAnswer(ans)) {
+    if (isOwnPanel(panel)) {
       alert("自分の回答には「面白い」を押せません！");
       return;
     }
     const qIdx = roomData.currentQIndex || 0;
     const qOgiri = (roomData.ogiriVotes && roomData.ogiriVotes[qIdx]) || {};
     const myOgiriMap = (qOgiri[myPlayerId] && typeof qOgiri[myPlayerId] === "object") ? qOgiri[myPlayerId] : {};
-    const nextVal = myOgiriMap[ans.id] ? null : true;
-    db.ref(`rooms/${currentRoomId}/ogiriVotes/${qIdx}/${myPlayerId}/${ans.id}`).set(nextVal);
+    const nextVal = myOgiriMap[panel.id] ? null : true;
+    db.ref(`rooms/${currentRoomId}/ogiriVotes/${qIdx}/${myPlayerId}/${panel.id}`).set(nextVal);
   }
 
   function togglePlayerReady() {
@@ -904,7 +1123,7 @@
 
     const verBadge = document.getElementById("version-badge");
     if (verBadge) {
-      if (id === "view-game" && isHost) {
+      if ((id === "view-game" || id === "view-result") && isHost) {
         verBadge.classList.add("has-host-bar");
       } else {
         verBadge.classList.remove("has-host-bar");
@@ -987,6 +1206,7 @@
         hostId: myPlayerId,
         kingSubject: kingSubject,
         phase: "lobby",
+        resultStep: 0,
         currentQIndex: 0,
         questions: questions,
         players: {},
@@ -1093,7 +1313,6 @@
     const phase = roomData.phase;
     const players = roomData.players || {};
     const playerList = Object.entries(players);
-    // 主催者および主役本人を除いた本命投票対象プレイヤー一覧
     const activeVoters = playerList.filter(([pid, p]) => !isNonPrimaryVoter(pid, p));
 
     const myPlayerObj = players[myPlayerId];
@@ -1143,7 +1362,6 @@
     const qOgiri = (roomData.ogiriVotes && roomData.ogiriVotes[qIdx]) || {};
     const qReady = (roomData.ready && roomData.ready[qIdx]) || {};
 
-    // 主催者＆主役本人を除いた投票対象プレイヤーの準備完了人数をカウント
     const readyCount = activeVoters.filter(([pid]) => Boolean(qReady[pid])).length;
     const voterTotal = activeVoters.length;
 
@@ -1186,7 +1404,7 @@
         instBanner.textContent = `あなたは今回の主役（${subj}本人）です！（右下の「面白い」ボタンのみ押せます）`;
         instBanner.style.background = "#4b5563";
       } else {
-        instBanner.textContent = `${subj}本人の回答をタップで選択！（右下の「面白い」は複数押しOK）`;
+        instBanner.textContent = `${subj}本人の回答をタップで選択！（右下の「面白い」は複数押しOK・同じ回答は1枚に集約）`;
         instBanner.style.background = "#111";
       }
     } else if (phase === "votes_revealed") {
@@ -1205,7 +1423,6 @@
     const readyBtn = document.getElementById("btn-player-ready");
     const readyHint = document.getElementById("player-ready-hint");
 
-    // 主催者・主役本人以外の投票プレイヤーにのみ「準備完了」ボタンを表示
     if (phase === "voting" && !cannotPrimaryVote) {
       readyArea.classList.remove("hidden");
       if (isMyReady) {
@@ -1225,22 +1442,29 @@
       readyArea.classList.add("hidden");
     }
 
+    const panels = buildMergedPanels(qObj.answers);
     const gridEl = document.getElementById("answers-grid");
     gridEl.innerHTML = "";
-    qObj.answers.forEach((ans) => {
-      const isSelected = (!cannotPrimaryVote && myVote === ans.id);
-      const isCorrectShown = (phase === "answer_revealed" && ans.isNova);
-      const isOgiriSelected = Boolean(myOgiriMap[ans.id]);
+
+    panels.forEach((panel) => {
+      const isSelected = (!cannotPrimaryVote && (myVote === panel.id || panel.ansIds.includes(myVote)));
+      const isCorrectShown = (phase === "answer_revealed" && panel.isNova);
+      const isOgiriSelected = Boolean(myOgiriMap[panel.id] || panel.ansIds.some(aid => myOgiriMap[aid]));
 
       const votersForThis = Object.entries(qVotes)
-        .filter(([pid, targetAnsId]) => !isNonPrimaryVoter(pid, players[pid]) && targetAnsId === ans.id && players[pid])
+        .filter(([pid, targetAnsId]) => {
+          if (isNonPrimaryVoter(pid, players[pid]) || !players[pid]) return false;
+          return targetAnsId === panel.id || panel.ansIds.includes(targetAnsId);
+        })
         .map(([pid]) => players[pid]);
 
       let ogiriCount = 0;
       Object.values(qOgiri).forEach(userOgiri => {
-        if (userOgiri && typeof userOgiri === "object" && userOgiri[ans.id]) {
-          ogiriCount++;
-        } else if (userOgiri === ans.id) {
+        if (userOgiri && typeof userOgiri === "object") {
+          if (userOgiri[panel.id] || panel.ansIds.some(aid => userOgiri[aid])) {
+            ogiriCount++;
+          }
+        } else if (userOgiri === panel.id || panel.ansIds.includes(userOgiri)) {
           ogiriCount++;
         }
       });
@@ -1255,11 +1479,13 @@
         `).join("") + `</div>`;
       }
 
+      const authorsLabel = panel.authors.join(" / ");
+      const matchBadge = panel.isExactMatchGroup ? "【完全一致+3pt】" : "";
       const footerText = (phase === "answer_revealed")
-        ? `${ans.isNova ? "【正解】" : ""}${escapeHtml(ans.author)}${ogiriCount > 0 ? ` (面白い:${ogiriCount}票)` : ""}`
+        ? `${panel.isNova ? "【正解】" : ""}${matchBadge}${escapeHtml(authorsLabel)}${ogiriCount > 0 ? ` (面白い:${ogiriCount}票)` : ""}`
         : (isSelected ? "選択中（本命票）" : " ");
 
-      const fullText = ans.text || "";
+      const fullText = panel.text || "";
       const textLen = fullText.length;
       const isVeryLong = textLen > 95;
       const previewText = isVeryLong ? (fullText.slice(0, 90) + "…") : fullText;
@@ -1275,13 +1501,13 @@
         <div class="answer-footer">${footerText}</div>
       `;
 
-      box.addEventListener("click", () => castNovaVote(ans));
+      box.addEventListener("click", () => castNovaVote(panel));
 
       const readMoreBtn = box.querySelector(".read-more-btn");
       if (readMoreBtn) {
         readMoreBtn.addEventListener("click", (e) => {
           e.stopPropagation();
-          openFullTextModal(ans);
+          openFullTextModal(panel);
         });
       }
 
@@ -1289,7 +1515,7 @@
       if (ogiriBtn) {
         ogiriBtn.addEventListener("click", (e) => {
           e.stopPropagation();
-          toggleOgiriVote(ans);
+          toggleOgiriVote(panel);
         });
       }
 
@@ -1312,46 +1538,89 @@
     const qVotes = (roomData.votes && roomData.votes[qIdx]) || {};
     const qOgiri = (roomData.ogiriVotes && roomData.ogiriVotes[qIdx]) || {};
 
-    const correctAns = qObj.answers.find(a => a.isNova);
-    const currentScores = roomData.scores || {};
+    const panels = buildMergedPanels(qObj.answers);
+    const ansIdToPanel = {};
+    panels.forEach((p) => {
+      ansIdToPanel[p.id] = p;
+      p.ansIds.forEach(aid => { ansIdToPanel[aid] = p; });
+    });
 
+    const currentScores = roomData.scores || {};
     const nameToPid = {};
     Object.entries(players).forEach(([pid, p]) => {
       nameToPid[normalizeName(p.name)] = pid;
-      if (!currentScores[pid]) currentScores[pid] = { total: 0, correct: 0, trick: 0, ogiri: 0 };
-    });
-
-    Object.entries(qVotes).forEach(([voterPid, votedAnsId]) => {
-      // 主催者および主役本人の本命票は集計から除外
-      if (isNonPrimaryVoter(voterPid, players[voterPid])) return;
-      if (!currentScores[voterPid]) currentScores[voterPid] = { total: 0, correct: 0, trick: 0, ogiri: 0 };
-      if (correctAns && votedAnsId === correctAns.id) {
-        currentScores[voterPid].correct += 2;
-        currentScores[voterPid].total += 2;
-      } else {
-        const pickedAns = qObj.answers.find(a => a.id === votedAnsId);
-        const normAuthor = pickedAns ? normalizeName(pickedAns.author) : "";
-        if (normAuthor && nameToPid[normAuthor]) {
-          const authorPid = nameToPid[normAuthor];
-          currentScores[authorPid].trick += 1;
-          currentScores[authorPid].total += 1;
-        }
+      if (!currentScores[pid]) {
+        currentScores[pid] = { total: 0, correct: 0, trick: 0, ogiri: 0, match: 0 };
+      } else if (typeof currentScores[pid].match !== "number") {
+        currentScores[pid].match = 0;
       }
     });
 
+    // 1. 完全一致ポイント（同じ回答を書いた人が2人以上いる場合、該当者全員に +3pt）
+    panels.forEach((panel) => {
+      if (panel.isExactMatchGroup) {
+        const rewardedPids = new Set();
+        panel.authors.forEach((authorName) => {
+          const pid = nameToPid[normalizeName(authorName)];
+          if (pid && !rewardedPids.has(pid)) {
+            rewardedPids.add(pid);
+            if (!currentScores[pid]) {
+              currentScores[pid] = { total: 0, correct: 0, trick: 0, ogiri: 0, match: 0 };
+            }
+            currentScores[pid].match += 3;
+            currentScores[pid].total += 3;
+          }
+        });
+      }
+    });
+
+    // 2. 本命票（正解 +2pt / 騙し +1pt）
+    Object.entries(qVotes).forEach(([voterPid, votedId]) => {
+      if (isNonPrimaryVoter(voterPid, players[voterPid])) return;
+      if (!currentScores[voterPid]) {
+        currentScores[voterPid] = { total: 0, correct: 0, trick: 0, ogiri: 0, match: 0 };
+      }
+      const pickedPanel = ansIdToPanel[votedId];
+      if (!pickedPanel) return;
+
+      if (pickedPanel.isNova) {
+        currentScores[voterPid].correct += 2;
+        currentScores[voterPid].total += 2;
+      } else {
+        pickedPanel.authors.forEach((authorName) => {
+          const authorPid = nameToPid[normalizeName(authorName)];
+          if (authorPid) {
+            if (!currentScores[authorPid]) {
+              currentScores[authorPid] = { total: 0, correct: 0, trick: 0, ogiri: 0, match: 0 };
+            }
+            currentScores[authorPid].trick += 1;
+            currentScores[authorPid].total += 1;
+          }
+        });
+      }
+    });
+
+    // 3. 面白い票（大喜利 +1pt、自分自身への票は無効）
     Object.entries(qOgiri).forEach(([voterPid, userOgiri]) => {
       if (userOgiri && typeof userOgiri === "object") {
         const voterName = (players[voterPid] && players[voterPid].name) || "";
-        Object.keys(userOgiri).forEach(ansId => {
-          if (userOgiri[ansId]) {
-            const pickedAns = qObj.answers.find(a => a.id === ansId);
-            const normAuthor = pickedAns ? normalizeName(pickedAns.author) : "";
-            if (normAuthor && voterName && normAuthor === normalizeName(voterName)) return;
-            if (normAuthor && nameToPid[normAuthor]) {
+        const normVoter = normalizeName(voterName);
+        Object.keys(userOgiri).forEach(targetId => {
+          if (userOgiri[targetId]) {
+            const pickedPanel = ansIdToPanel[targetId];
+            if (!pickedPanel) return;
+            pickedPanel.authors.forEach((authorName) => {
+              const normAuthor = normalizeName(authorName);
+              if (normAuthor && normVoter && normAuthor === normVoter) return;
               const authorPid = nameToPid[normAuthor];
-              currentScores[authorPid].ogiri += 1;
-              currentScores[authorPid].total += 1;
-            }
+              if (authorPid) {
+                if (!currentScores[authorPid]) {
+                  currentScores[authorPid] = { total: 0, correct: 0, trick: 0, ogiri: 0, match: 0 };
+                }
+                currentScores[authorPid].ogiri += 1;
+                currentScores[authorPid].total += 1;
+              }
+            });
           }
         });
       }
@@ -1363,17 +1632,36 @@
     });
   }
 
-  function renderScoreboard(tbodyId) {
+  function getSortedRankings() {
     const players = roomData.players || {};
     const scores = roomData.scores || {};
-    const rows = Object.entries(players).map(([pid, p]) => {
-      const s = scores[pid] || { total: 0, correct: 0, trick: 0, ogiri: 0 };
+    return Object.entries(players).map(([pid, p]) => {
+      const rawS = scores[pid] || {};
+      const s = {
+        total: rawS.total || 0,
+        correct: rawS.correct || 0,
+        trick: rawS.trick || 0,
+        ogiri: rawS.ogiri || 0,
+        match: rawS.match || 0
+      };
       return { pid, p, s };
-    }).sort((a, b) => b.s.total - a.s.total);
+    }).sort((a, b) => {
+      if (b.s.total !== a.s.total) return b.s.total - a.s.total;
+      if (b.s.correct !== a.s.correct) return b.s.correct - a.s.correct;
+      if (b.s.match !== a.s.match) return b.s.match - a.s.match;
+      if (b.s.trick !== a.s.trick) return b.s.trick - a.s.trick;
+      return b.s.ogiri - a.s.ogiri;
+    });
+  }
 
-    document.getElementById(tbodyId).innerHTML = rows.map((r, idx) => `
+  function formatBreakdown(s) {
+    return `正解:${s.correct} / 騙し:${s.trick} / 大喜利:${s.ogiri} / 一致:${s.match}`;
+  }
+
+  function renderScoreboard(tbodyId) {
+    const rows = getSortedRankings();
+    document.getElementById(tbodyId).innerHTML = rows.map((r) => `
       <tr>
-        ${tbodyId === "final-scoreboard-body" ? `<td><strong>${idx + 1}位</strong></td>` : ""}
         <td>
           <div style="display:flex; align-items:center; gap:8px;">
             ${renderAvatarHtml(r.p, 28)}
@@ -1381,23 +1669,156 @@
           </div>
         </td>
         <td><strong style="color:#ffe600; font-size:1.15rem;">${r.s.total} pt</strong></td>
-        <td style="font-size:0.85rem; color:#ccc;">正解:${r.s.correct} / 騙し:${r.s.trick} / 大喜利:${r.s.ogiri}</td>
+        <td style="font-size:0.85rem; color:#ccc;">${formatBreakdown(r.s)}</td>
       </tr>
     `).join("");
   }
 
-  function renderFinalResult() {
-    const players = roomData.players || {};
-    const scores = roomData.scores || {};
-    const sorted = Object.entries(players).map(([pid, p]) => ({
-      name: p.name,
-      total: (scores[pid] && scores[pid].total) || 0
-    })).sort((a, b) => b.total - a.total);
-
-    if (sorted.length > 0) {
-      document.getElementById("winner-announce").textContent = `優勝（${getKingTitle()}）：${sorted[0].name}（${sorted[0].total} pt）`;
+  function spawnConfetti() {
+    const colors = ["#ffe600", "#ff4d4d", "#3b82f6", "#22c55e", "#f472b6", "#ffffff"];
+    for (let i = 0; i < 65; i++) {
+      const el = document.createElement("div");
+      el.className = "confetti-piece";
+      el.style.left = Math.random() * 100 + "vw";
+      el.style.backgroundColor = colors[i % colors.length];
+      el.style.animationDuration = (2.4 + Math.random() * 2.2) + "s";
+      el.style.animationDelay = (Math.random() * 0.6) + "s";
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 5200);
     }
-    renderScoreboard("final-scoreboard-body");
+  }
+
+  function renderFinalResult() {
+    const sorted = getSortedRankings();
+    const step = Number(roomData.resultStep || 0);
+
+    const drumrollEl = document.getElementById("podium-drumroll");
+    const stageEl = document.getElementById("podium-stage");
+    const winnerEl = document.getElementById("winner-announce");
+    const lowerWrap = document.getElementById("lower-ranks-wrap");
+    const backWrap = document.getElementById("result-back-wrap");
+
+    if (step === 0) {
+      drumrollEl.classList.remove("hidden");
+      stageEl.classList.add("hidden");
+    } else {
+      drumrollEl.classList.add("hidden");
+      stageEl.classList.remove("hidden");
+    }
+
+    [1, 2, 3].forEach((rank) => {
+      const colEl = document.getElementById(`podium-col-${rank}`);
+      const infoEl = document.getElementById(`podium-info-${rank}`);
+      const entry = sorted[rank - 1];
+
+      if (!entry) {
+        colEl.classList.add("hidden");
+        return;
+      }
+      colEl.classList.remove("hidden");
+
+      const avatarSize = rank === 1 ? 68 : 54;
+      infoEl.innerHTML = `
+        ${rank === 1 ? `<div class="podium-crown">👑</div>` : ""}
+        <div class="podium-avatar-wrap">
+          ${renderAvatarHtml(entry.p, avatarSize)}
+        </div>
+        <div class="podium-name">${escapeHtml(entry.p.name)}</div>
+        <div class="podium-pts">${entry.s.total} pt</div>
+        <div class="podium-breakdown">正:${entry.s.correct} / 騙:${entry.s.trick} / 大:${entry.s.ogiri} / 一:${entry.s.match}</div>
+      `;
+
+      const shouldShow =
+        (rank === 3 && step >= 1) ||
+        (rank === 2 && step >= 2) ||
+        (rank === 1 && step >= 3);
+
+      if (shouldShow) {
+        colEl.classList.add("revealed");
+      } else {
+        colEl.classList.remove("revealed");
+      }
+    });
+
+    if (step >= 3 && sorted.length > 0) {
+      winnerEl.classList.remove("hidden");
+      winnerEl.textContent = `優勝（${getKingTitle()}）：${sorted[0].p.name}（${sorted[0].s.total} pt）`;
+      if (lastCelebratedStep < 3) {
+        spawnConfetti();
+        lastCelebratedStep = 3;
+      }
+    } else {
+      winnerEl.classList.add("hidden");
+    }
+
+    if (step >= 4) {
+      lowerWrap.classList.remove("hidden");
+      backWrap.classList.remove("hidden");
+      const lowerRows = sorted.slice(3);
+      if (lowerRows.length > 0) {
+        document.getElementById("lower-ranks-title").textContent = "4位以下の順位";
+        document.getElementById("final-scoreboard-body").innerHTML = lowerRows.map((r, i) => `
+          <tr>
+            <td><strong>${i + 4}位</strong></td>
+            <td>
+              <div style="display:flex; align-items:center; gap:8px;">
+                ${renderAvatarHtml(r.p, 28)}
+                <strong>${escapeHtml(r.p.name)}</strong>
+              </div>
+            </td>
+            <td><strong style="color:#ffe600; font-size:1.1rem;">${r.s.total} pt</strong></td>
+            <td style="font-size:0.85rem; color:#ccc;">${formatBreakdown(r.s)}</td>
+          </tr>
+        `).join("");
+      } else {
+        document.getElementById("lower-ranks-title").textContent = "全参加者の発表が完了しました！";
+        document.getElementById("final-scoreboard-body").innerHTML = "";
+      }
+    } else {
+      lowerWrap.classList.add("hidden");
+      backWrap.classList.add("hidden");
+    }
+
+    if (isHost) {
+      const resBar = document.getElementById("result-host-bar");
+      const statusEl = document.getElementById("result-step-status");
+      const nextBtn = document.getElementById("btn-result-next-step");
+      resBar.classList.remove("hidden");
+
+      if (step === 0) {
+        statusEl.textContent = "ステップ 0 / 4（待機中）";
+        nextBtn.textContent = sorted.length >= 3 ? "3位を発表する" : (sorted.length === 2 ? "2位を発表する" : "1位を発表する");
+        nextBtn.classList.remove("hidden");
+      } else if (step === 1) {
+        statusEl.textContent = "ステップ 1 / 4（3位発表済み）";
+        nextBtn.textContent = "2位を発表する";
+        nextBtn.classList.remove("hidden");
+      } else if (step === 2) {
+        statusEl.textContent = "ステップ 2 / 4（2位発表済み）";
+        nextBtn.textContent = `1位（${getKingTitle()}）を発表する！`;
+        nextBtn.classList.remove("hidden");
+      } else if (step === 3) {
+        statusEl.textContent = "ステップ 3 / 4（1位発表済み）";
+        nextBtn.textContent = sorted.length > 3 ? "4位以下の順位を表示する" : "全順位の発表を完了する";
+        nextBtn.classList.remove("hidden");
+      } else {
+        statusEl.textContent = "すべての順位を発表しました";
+        nextBtn.classList.add("hidden");
+      }
+    }
+  }
+
+  function advanceResultStep() {
+    if (!isHost || !roomData) return;
+    const sorted = getSortedRankings();
+    const currentStep = Number(roomData.resultStep || 0);
+    let nextStep = currentStep + 1;
+
+    if (currentStep === 0 && sorted.length < 3) {
+      nextStep = sorted.length === 2 ? 2 : 3;
+    }
+
+    db.ref(`rooms/${currentRoomId}/resultStep`).set(nextStep);
   }
 
   function renderAvatarHtml(player, size = 32) {
@@ -1422,11 +1843,11 @@
     if (e.target.id === "fulltext-modal") closeFullTextModal();
   });
   document.getElementById("btn-modal-vote").addEventListener("click", () => {
-    if (modalTargetAns) castNovaVote(modalTargetAns);
+    if (modalTargetPanel) castNovaVote(modalTargetPanel);
     closeFullTextModal();
   });
   document.getElementById("btn-modal-ogiri").addEventListener("click", () => {
-    if (modalTargetAns) toggleOgiriVote(modalTargetAns);
+    if (modalTargetPanel) toggleOgiriVote(modalTargetPanel);
   });
 
   document.getElementById("btn-player-ready").addEventListener("click", togglePlayerReady);
@@ -1462,7 +1883,10 @@
     const nextIdx = (roomData.currentQIndex || 0) + 1;
     db.ref(`rooms/${currentRoomId}`).update({ currentQIndex: nextIdx, phase: "topic" });
   });
-  document.getElementById("btn-finish-game").addEventListener("click", () => db.ref(`rooms/${currentRoomId}/phase`).set("finished"));
+  document.getElementById("btn-finish-game").addEventListener("click", () => {
+    db.ref(`rooms/${currentRoomId}`).update({ phase: "finished", resultStep: 0 });
+  });
+  document.getElementById("btn-result-next-step").addEventListener("click", advanceResultStep);
   document.getElementById("btn-back-top").addEventListener("click", () => { location.href = location.pathname; });
 
   document.getElementById("player-avatar-file").addEventListener("change", (e) => {
